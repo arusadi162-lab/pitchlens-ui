@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>PitchLens v2 — Match Picker</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131926;
+      --surface-2: #1b2435;
+      --border: #253046;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 36px;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.7);
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin: 0;
+    }
+
+    .brand span {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn:active { transform: scale(0.96); }
+
+    /* League Pills */
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 10px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    }
+
+    /* Content */
+    .content { padding: 12px 14px; }
+
+    /* Date Controls */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .date-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .date-chip.active {
+      color: var(--text);
+      border-color: var(--blue);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .date-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color-scheme: dark;
+    }
+
+    /* Status strip */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge-cache {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge-cache.live {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(34, 197, 94, 0.3);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .f-chip {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .f-chip.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--text);
+    }
+
+    /* Match Card */
+    .match-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .match-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .match-card:active {
+      transform: scale(0.99);
+      border-color: var(--accent);
+    }
+
+    .mc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .status-pill.live {
+      background: var(--red-soft);
+      color: #fca5a5;
+    }
+    .status-pill.live::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse 1.2s infinite;
+    }
+    .status-pill.ht { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .status-pill.ft { background: rgba(148,163,184,0.16); color: #cbd5e1; }
+    .status-pill.warn { background: rgba(245,158,11,0.16); color: #fbbf24; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .mc-body {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .team-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .crest-wrap {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .crest-wrap img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+    .crest-fallback {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .team-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .rank-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .score-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 66px;
+    }
+
+    .score-main {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .score-vs {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--dim);
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+    }
+
+    .score-ht {
+      font-size: 10px;
+      color: var(--dim);
+      margin-top: 2px;
+    }
+
+    .mc-foot {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Standings Table */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 9px 6px;
+      text-align: center;
+      border-bottom: 1px solid rgba(37, 48, 70, 0.7);
+      white-space: nowrap;
+    }
+    th {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 700;
+      background: var(--surface-2);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    td.col-team, th.col-team {
+      text-align: left;
+      padding-left: 8px;
+      white-space: normal;
+      min-width: 145px;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.pos-top td:first-child { border-left: 3px solid var(--blue); }
+    tr.pos-rel td:first-child { border-left: 3px solid var(--red); }
+
+    .st-team-cell {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+    }
+    .st-team-cell img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .pts-cell {
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .info-note {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Empty / Loading / Error */
+    .state-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .state-box h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .state-box p { margin: 0 0 12px; font-size: 12px; }
+    .state-box.err { border-color: rgba(239, 68, 68, 0.5); }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #052e16; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-block { width: 100%; }
+
+    /* Bottom Sheet Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.18s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+    }
+    .sheet-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
+
+    .sheet-body {
+      padding: 14px 16px 24px;
+      overflow-y: auto;
+    }
+
+    .hero-vs {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      margin-bottom: 12px;
+    }
+
+    .cmp-grid {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .cmp-row {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr 1fr;
+      align-items: center;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(37, 48, 70, 0.7);
+      font-size: 12px;
+      text-align: center;
+    }
+    .cmp-row:last-child { border-bottom: none; }
+    .cmp-row.hdr {
+      background: var(--surface-2);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .cmp-lbl { color: var(--muted); font-size: 11px; }
+    .cmp-val { font-weight: 700; }
+    .cmp-val.win { color: var(--accent); }
+
+    .field-group {
+      margin-bottom: 10px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field-input, .field-textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .field-textarea { min-height: 70px; resize: vertical; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .prompt-box {
+      width: 100%;
+      min-height: 150px;
+      background: #070a10;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      z-index: 99;
+      opacity: 0;
+      transition: all 0.2s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-dot"></div>
+          <h1>PitchLens</h1>
+          <span>V2</span>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="btnRefresh" title="Muat ulang dari server">↻ Sync</button>
+          <button class="icon-btn" id="btnSettings" title="Pengaturan Backend">⚙</button>
+        </div>
+      </div>
+
+      <div class="pills" id="leaguePills"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="fixtures">Jadwal</button>
+        <button class="tab-btn" data-tab="standings">Klasemen</button>
+      </div>
+    </header>
+
+    <!-- Main View -->
+    <main class="content">
+      <!-- FIXTURES VIEW -->
+      <section id="viewFixtures">
+        <div class="date-bar">
+          <button class="date-chip" data-shift="-1">Kemarin</button>
+          <button class="date-chip" data-shift="0">Hari Ini</button>
+          <button class="date-chip" data-shift="1">Besok</button>
+          <input type="date" class="date-input" id="datePicker" />
+        </div>
+
+        <div class="meta-row">
+          <span id="fixtureMeta">Memuat jadwal...</span>
+          <span class="badge-cache" id="fixtureCacheBadge">—</span>
+        </div>
+
+        <div class="filter-row" id="statusFilters">
+          <button class="f-chip active" data-filter="all">Semua</button>
+          <button class="f-chip" data-filter="live">Live / HT</button>
+          <button class="f-chip" data-filter="upcoming">Belum Main</button>
+          <button class="f-chip" data-filter="finished">Selesai</button>
+        </div>
+
+        <div id="fixturesContainer"></div>
+      </section>
+
+      <!-- STANDINGS VIEW -->
+      <section id="viewStandings" class="hidden">
+        <div class="meta-row">
+          <span id="standingsMeta">Memuat klasemen...</span>
+          <span class="badge-cache" id="standingsCacheBadge">—</span>
+        </div>
+        <div id="standingsContainer"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Match Detail / PitchLens Auto-Fill Sheet -->
+  <div class="backdrop" id="matchModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>Analisa &amp; Auto-Fill</h2>
+        <button class="icon-btn" id="btnCloseMatch">Tutup</button>
+      </div>
+      <div class="sheet-body" id="matchModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="backdrop" id="settingsModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>Pengaturan Backend</h2>
+        <button class="icon-btn" id="btnCloseSettings">Tutup</button>
+      </div>
+      <div class="sheet-body">
+        <div class="field-group">
+          <label for="apiBaseInput">URL Cloudflare Worker</label>
+          <input type="url" id="apiBaseInput" class="field-input" placeholder="https://gg.arusadi162.workers.dev" />
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <button class="btn btn-primary" style="flex:1;" id="btnSaveApi">Simpan URL</button>
+          <button class="btn btn-secondary" id="btnClearCache">Hapus Cache</button>
+        </div>
+        <div class="info-note">
+          Endpoint yang dipakai:<br/>
+          • <code>/api/fixtures?date=YYYY-MM-DD&amp;league=SLUG</code><br/>
+          • <code>/api/standings?league=SLUG</code><br/><br/>
+          Kuota free tier <b>football-data.org</b> = 10 request/menit. Cache otomatis menjaga agar request tetap irit.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const DEFAULT_API = 'https://gg.arusadi162.workers.dev';
+      const STORAGE_API_KEY = 'pitchlens_api_base';
+
+      // premier_league sudah terverifikasi 200 OK.
+      // Jika ada slug liga lain yang ditolak Worker (400), sesuaikan di sini dengan src/index.js.
+      const LEAGUES = [
+        { slug: 'premier_league', label: 'Premier League', short: 'EPL', hasRel: true },
+        { slug: 'champions_league', label: 'Champions League', short: 'UCL', hasRel: false },
+        { slug: 'la_liga', label: 'La Liga', short: 'La Liga', hasRel: true },
+        { slug: 'serie_a', label: 'Serie A', short: 'Serie A', hasRel: true },
+        { slug: 'bundesliga', label: 'Bundesliga', short: 'Bundesliga', hasRel: true },
+        { slug: 'ligue_1', label: 'Ligue 1', short: 'Ligue 1', hasRel: true },
+        { slug: 'eredivisie', label: 'Eredivisie', short: 'Eredivisie', hasRel: true },
+        { slug: 'primeira_liga', label: 'Primeira Liga', short: 'Portugal', hasRel: true },
+        { slug: 'championship', label: 'Championship', short: 'ELC', hasRel: true }
+      ];
+
+      function getJakartaToday() {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Jakarta',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(new Date());
+        const map = {};
+        parts.forEach(p => { map[p.type] = p.value; });
+        return `${map.year}-${map.month}-${map.day}`;
+      }
+
+      function shiftDate(dateStr, delta) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + delta));
+        return [
+          dt.getUTCFullYear(),
+          String(dt.getUTCMonth() + 1).padStart(2, '0'),
+          String(dt.getUTCDate()).padStart(2, '0')
+        ].join('-');
+      }
+
+      function formatIndoDate(dateStr) {
+        const dt = new Date(`${dateStr}T12:00:00Z`);
+        return new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        }).format(dt);
+      }
+
+      function formatWIB(utcIso) {
+        if (!utcIso) return '--:-- WIB';
+        const dt = new Date(utcIso);
+        if (isNaN(dt.getTime())) return '--:-- WIB';
+        const hhmm = new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(dt).replace('.', ':');
+        return `${hhmm} WIB`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function shortTeam(name) {
+        return String(name || '')
+          .replace(/\s+(FC|AFC|CF|SC|AC)$/i, '')
+          .trim();
+      }
+
+      function teamInitials(name) {
+        const words = shortTeam(name).split(/\s+/).filter(Boolean);
+        if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+        return (words[0] || '?').slice(0, 3).toUpperCase();
+      }
+
+      function normName(name) {
+        return String(name || '').toLowerCase().trim().replace(/\s+/g, ' ');
+      }
+
+      function getSavedApi() {
+        try {
+          return (localStorage.getItem(STORAGE_API_KEY) || DEFAULT_API).replace(/\/+$/, '');
+        } catch {
+          return DEFAULT_API;
+        }
+      }
+
+      // Cache Helpers
+      function cacheGet(key, maxAgeMs) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return null;
+          const obj = JSON.parse(raw);
+          if (Date.now() - obj.ts > maxAgeMs) return null;
+          return obj.data;
+        } catch {
+          return null;
+        }
+      }
+      function cacheSet(key, data) {
+        try {
+          localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+        } catch { /* ignore quota error */ }
+      }
+      function clearAllCache() {
+        try {
+          Object.keys(localStorage)
+            .filter(k => k.startsWith('pl_fix_') || k.startsWith('pl_std_'))
+            .forEach(k => localStorage.removeItem(k));
+        } catch {}
+        state.standingsMap = {};
+      }
+
+      // App State
+      const todayWIB = getJakartaToday();
+      const state = {
+        apiBase: getSavedApi(),
+        league: 'premier_league',
+        date: todayWIB,
+        tab: 'fixtures',
+        statusFilter: 'all',
+        fixtures: null,
+        standingsMap: {},
+        selectedMatch: null,
+        manual: { formNote: '', injuries: '', odds: '', extra: '' },
+        reqSeq: 0
+      };
+
+      // UI Elements
+      const elLeaguePills = document.getElementById('leaguePills');
+      const elDatePicker = document.getElementById('datePicker');
+      const elFixtureMeta = document.getElementById('fixtureMeta');
+      const elFixtureCache = document.getElementById('fixtureCacheBadge');
+      const elFixturesContainer = document.getElementById('fixturesContainer');
+      const elStandingsMeta = document.getElementById('standingsMeta');
+      const elStandingsCache = document.getElementById('standingsCacheBadge');
+      const elStandingsContainer = document.getElementById('standingsContainer');
+      const elViewFixtures = document.getElementById('viewFixtures');
+      const elViewStandings = document.getElementById('viewStandings');
+      const elMatchModal = document.getElementById('matchModal');
+      const elMatchModalBody = document.getElementById('matchModalBody');
+      const elSettingsModal = document.getElementById('settingsModal');
+      const elApiInput = document.getElementById('apiBaseInput');
+      const elToast = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elToast.classList.remove('show'), 2200);
+      }
+
+      function renderLeaguePills() {
+        elLeaguePills.innerHTML = LEAGUES.map(lg => `
+          <button class="pill ${lg.slug === state.league ? 'active' : ''}" data-slug="${lg.slug}">
+            ${escapeHtml(lg.short)}
+          </button>
+        `).join('');
+        elLeaguePills.querySelectorAll('.pill').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (btn.dataset.slug === state.league) return;
+            state.league = btn.dataset.slug;
+            renderLeaguePills();
+            if (state.tab === 'fixtures') loadFixtures(false);
+            else loadStandings(false);
+          });
+        });
+      }
+
+      function syncDateUI() {
+        elDatePicker.value = state.date;
+        document.querySelectorAll('.date-chip').forEach(chip => {
+          const target = shiftDate(todayWIB, Number(chip.dataset.shift));
+          chip.classList.toggle('active', target === state.date);
+        });
+      }
+
+      async function fetchJson(path) {
+        const res = await fetch(`${state.apiBase}${path}`, { headers: { Accept: 'application/json' } });
+        let json = null;
+        try { json = await res.json(); } catch {}
+        if (!res.ok) {
+          const msg = (json && (json.error || json.message)) || `HTTP ${res.status}`;
+          throw new Error(msg);
+        }
+        return json;
+      }
+
+      async function getStandings(leagueSlug, force = false) {
+        const key = `pl_std_${leagueSlug}`;
+        const ttl = 10 * 60 * 1000; // 10 menit
+        if (!force) {
+          const cached = cacheGet(key, ttl);
+          if (cached) {
+            state.standingsMap[leagueSlug] = cached;
+            return { data: cached, fromCache: true };
+          }
+        }
+        const data = await fetchJson(`/api/standings?league=${encodeURIComponent(leagueSlug)}`);
+        state.standingsMap[leagueSlug] = data;
+        cacheSet(key, data);
+        return { data, fromCache: false };
+      }
+
+      async function loadFixtures(force = false) {
+        const reqId = ++state.reqSeq;
+        const leagueSlug = state.league;
+        const dateStr = state.date;
+        const key = `pl_fix_${leagueSlug}_${dateStr}`;
+        const ttl = dateStr === todayWIB ? 90 * 1000 : 10 * 60 * 1000;
+
+        if (!force) {
+          const cached = cacheGet(key, ttl);
+          if (cached) {
+            state.fixtures = cached;
+            elFixtureCache.textContent = 'CACHE';
+            elFixtureCache.className = 'badge-cache';
+            renderFixtures();
+            return;
+          }
+        }
+
+        elFixturesContainer.innerHTML = `<div class="state-box"><h3>Memuat jadwal...</h3><p>${escapeHtml(formatIndoDate(dateStr))}</p></div>`;
+        elFixtureMeta.textContent = 'Mengambil data dari Worker...';
+        elFixtureCache.textContent = 'SYNC';
+        elFixtureCache.className = 'badge-cache';
+
+        try {
+          const data = await fetchJson(`/api/fixtures?date=${encodeURIComponent(dateStr)}&league=${encodeURIComponent(leagueSlug)}`);
+          if (reqId !== state.reqSeq) return;
+          state.fixtures = data;
+          cacheSet(key, data);
+          elFixtureCache.textContent = 'LIVE';
+          elFixtureCache.className = 'badge-cache live';
+          renderFixtures();
+        } catch (err) {
+          if (reqId !== state.reqSeq) return;
+          elFixtureMeta.textContent = 'Gagal memuat jadwal';
+          elFixtureCache.textContent = 'ERROR';
+          elFixtureCache.className = 'badge-cache';
+          elFixturesContainer.innerHTML = `
+            <div class="state-box err">
+              <h3>Tidak bisa mengambil jadwal</h3>
+              <p>${escapeHtml(err.message)}<br/>Jika muncul error liga tidak dikenal, slug <code>${escapeHtml(leagueSlug)}</code> perlu disesuaikan dengan <code>src/index.js</code>.</p>
+              <button class="btn btn-secondary" id="retryFix">Coba Lagi</button>
+            </div>
+          `;
+          document.getElementById('retryFix').addEventListener('click', () => loadFixtures(true));
+        }
+      }
+
+      async function loadStandings(force = false) {
+        const reqId = ++state.reqSeq;
+        const leagueSlug = state.league;
+
+        elStandingsContainer.innerHTML = `<div class="state-box"><h3>Memuat klasemen...</h3><p>Sedang menarik tabel dari server.</p></div>`;
+        elStandingsMeta.textContent = 'Menghubungkan...';
+
+        try {
+          const { data, fromCache } = await getStandings(leagueSlug, force);
+          if (reqId !== state.reqSeq) return;
+          elStandingsCache.textContent = fromCache ? 'CACHE' : 'LIVE';
+          elStandingsCache.className = fromCache ? 'badge-cache' : 'badge-cache live';
+          renderStandings(data);
+        } catch (err) {
+          if (reqId !== state.reqSeq) return;
+          elStandingsMeta.textContent = 'Gagal memuat klasemen';
+          elStandingsCache.textContent = 'ERROR';
+          elStandingsCache.className = 'badge-cache';
+          elStandingsContainer.innerHTML = `
+            <div class="state-box err">
+              <h3>Tidak bisa mengambil klasemen</h3>
+              <p>${escapeHtml(err.message)}<br/>Jika error liga tidak dikenal, slug <code>${escapeHtml(leagueSlug)}</code> perlu disesuaikan dengan <code>src/index.js</code>.</p>
+              <button class="btn btn-secondary" id="retryStd">Coba Lagi</button>
+            </div>
+          `;
+          document.getElementById('retryStd').addEventListener('click', () => loadStandings(true));
+        }
+      }
+
+      function findStandingRow(leagueSlug, teamName) {
+        const st = state.standingsMap[leagueSlug] || cacheGet(`pl_std_${leagueSlug}`, 10 * 60 * 1000);
+        if (!st || !Array.isArray(st.standings)) return null;
+        const exact = st.standings.find(r => r.team === teamName);
+        if (exact) return exact;
+        const target = normName(teamName);
+        return st.standings.find(r => normName(r.team) === target) || null;
+      }
+
+      function getStatusMeta(status, utcIso) {
+        const s = String(status || '').toUpperCase();
+        if (s === 'IN_PLAY' || s === 'LIVE') return { group: 'live', label: 'LIVE', cls: 'live' };
+        if (s === 'PAUSED') return { group: 'live', label: 'HT', cls: 'ht' };
+        if (s === 'FINISHED' || s === 'AWARDED') return { group: 'finished', label: 'FT', cls: 'ft' };
+        if (['POSTPONED', 'CANCELLED', 'SUSPENDED'].includes(s)) return { group: 'upcoming', label: s, cls: 'warn' };
+        return { group: 'upcoming', label: formatWIB(utcIso), cls: '' };
+      }
+
+      function crestHtml(url, name) {
+        const safeInit = escapeHtml(teamInitials(name));
+        if (!url) return `<div class="crest-fallback">${safeInit}</div>`;
+        return `
+          <img src="${escapeHtml(url)}" alt="${safeInit}" loading="lazy"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+          <div class="crest-fallback" style="display:none">${safeInit}</div>
+        `;
+      }
+
+      function renderFixtures() {
+        const data = state.fixtures;
+        const matches = (data && Array.isArray(data.matches)) ? data.matches : [];
+        const label = (data && data.leagueLabel) || state.league;
+
+        const filtered = matches.filter(m => {
+          if (state.statusFilter === 'all') return true;
+          return getStatusMeta(m.status, m.utcDate).group === state.statusFilter;
+        });
+
+        elFixtureMeta.textContent = `${label} • ${formatIndoDate(state.date)} • ${filtered.length} laga`;
+
+        if (filtered.length === 0) {
+          elFixturesContainer.innerHTML = `
+            <div class="state-box">
+              <h3>${matches.length === 0 ? 'Tidak ada jadwal' : 'Tidak ada laga sesuai filter'}</h3>
+              <p>${matches.length === 0
+                ? 'Coba pilih tanggal lain (misalnya Kemarin / Besok) atau pindah liga.'
+                : 'Ubah filter status ke "Semua" untuk melihat jadwal lengkap.'}</p>
+            </div>
+          `;
+          return;
+        }
+
+        elFixturesContainer.innerHTML = `<div class="match-list">${filtered.map(m => {
+          const stMeta = getStatusMeta(m.status, m.utcDate);
+          const homeName = m.homeTeam?.name || 'Home';
+          const awayName = m.awayTeam?.name || 'Away';
+          const ftH = m.score?.fullTime?.home;
+          const ftA = m.score?.fullTime?.away;
+          const htH = m.score?.halfTime?.home;
+          const htA = m.score?.halfTime?.away;
+          const hasScore = ftH !== null && ftH !== undefined && ftA !== null && ftA !== undefined;
+          const hasHT = htH !== null && htH !== undefined && htA !== null && htA !== undefined;
+          const hRow = findStandingRow(state.league, homeName);
+          const aRow = findStandingRow(state.league, awayName);
+
+          return `
+            <article class="match-card" data-id="${escapeHtml(m.id)}">
+              <div class="mc-head">
+                <span>${m.matchday ? `MD ${escapeHtml(m.matchday)}` : escapeHtml(label)}</span>
+                <span class="status-pill ${stMeta.cls}">${escapeHtml(stMeta.label)}</span>
+              </div>
+              <div class="mc-body">
+                <div class="team-col">
+                  <div class="crest-wrap">${crestHtml(m.homeTeam?.crest, homeName)}</div>
+                  <div class="team-name">${escapeHtml(shortTeam(homeName))}</div>
+                  ${hRow ? `<span class="rank-tag">#${hRow.position} • ${hRow.points}p</span>` : ''}
+                </div>
+                <div class="score-col">
+                  ${hasScore
+                    ? `<div class="score-main">${ftH} - ${ftA}</div>`
+                    : `<div class="score-vs">VS</div>`
+                  }
+                  ${hasHT ? `<div class="score-ht">HT ${htH}-${htA}</div>` : ''}
+                </div>
+                <div class="team-col">
+                  <div class="crest-wrap">${crestHtml(m.awayTeam?.crest, awayName)}</div>
+                  <div class="team-name">${escapeHtml(shortTeam(awayName))}</div>
+                  ${aRow ? `<span class="rank-tag">#${aRow.position} • ${aRow.points}p</span>` : ''}
+                </div>
+              </div>
+              <div class="mc-foot">
+                <span>${escapeHtml(formatWIB(m.utcDate))}</span>
+                <span>Tap untuk Auto-Fill PitchLens →</span>
+              </div>
+            </article>
+          `;
+        }).join('')}</div>`;
+
+        elFixturesContainer.querySelectorAll('.match-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const match = matches.find(x => String(x.id) === card.dataset.id);
+            if (match) openMatchModal(match);
+          });
+        });
+      }
+
+      function renderStandings(data) {
+        const rows = (data && Array.isArray(data.standings)) ? data.standings : [];
+        const label = (data && data.leagueLabel) || state.league;
+        const lgInfo = LEAGUES.find(l => l.slug === state.league);
+        const showRel = lgInfo ? lgInfo.hasRel : false;
+        const hasAnyForm = rows.some(r => r.form !== null && r.form !== undefined && r.form !== '');
+
+        elStandingsMeta.textContent = `${label} • ${rows.length} tim`;
+
+        if (rows.length === 0) {
+          elStandingsContainer.innerHTML = `<div class="state-box"><h3>Klasemen kosong</h3><p>Data belum tersedia untuk liga ini.</p></div>`;
+          return;
+        }
+
+        const totalRows = rows.length;
+        elStandingsContainer.innerHTML = `
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th class="col-team">Tim</th>
+                    <th>P</th>
+                    <th>W-D-L</th>
+                    <th>Gol</th>
+                    <th>GD</th>
+                    <th>Pts</th>
+                    ${hasAnyForm ? '<th>Form</th>' : ''}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map(r => {
+                    let posCls = '';
+                    if (r.position <= 4) posCls = 'pos-top';
+                    else if (showRel && r.position > totalRows - 3) posCls = 'pos-rel';
+                    const gdStr = r.goalDifference > 0 ? `+${r.goalDifference}` : `${r.goalDifference}`;
+                    return `
+                      <tr class="${posCls}">
+                        <td>${r.position}</td>
+                        <td class="col-team">
+                          <div class="st-team-cell">
+                            ${r.crest ? `<img src="${escapeHtml(r.crest)}" alt="" loading="lazy" onerror="this.style.display='none'" />` : ''}
+                            <span>${escapeHtml(shortTeam(r.team))}</span>
+                          </div>
+                        </td>
+                        <td>${r.playedGames}</td>
+                        <td>${r.won}-${r.draw}-${r.lost}</td>
+                        <td>${r.goalsFor}:${r.goalsAgainst}</td>
+                        <td>${gdStr}</td>
+                        <td class="pts-cell">${r.points}</td>
+                        ${hasAnyForm ? `<td>${escapeHtml(r.form || '-')}</td>` : ''}
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          ${!hasAnyForm ? `
+            <div class="info-note">
+              Catatan: field <code>form</code> dari API tier gratis <b>football-data.org</b> bernilai <code>null</code> di endpoint <code>/standings</code>. Nanti bisa di-upgrade lewat endpoint riwayat laga di <code>src/index.js</code>.
+            </div>
+          ` : ''}
+        `;
+      }
+
+      function calcStats(row) {
+        if (!row) return null;
+        const p = Number(row.playedGames) || 0;
+        const w = Number(row.won) || 0;
+        const d = Number(row.draw) || 0;
+        const l = Number(row.lost) || 0;
+        const gf = Number(row.goalsFor) || 0;
+        const ga = Number(row.goalsAgainst) || 0;
+        const pts = Number(row.points) || 0;
+        return {
+          pos: row.position,
+          played: p,
+          wdl: `${w}-${d}-${l}`,
+          gf, ga,
+          gd: row.goalDifference > 0 ? `+${row.goalDifference}` : `${row.goalDifference}`,
+          pts,
+          ppg: p > 0 ? (pts / p) : 0,
+          gfpg: p > 0 ? (gf / p) : 0,
+          gapg: p > 0 ? (ga / p) : 0,
+          totPg: p > 0 ? ((gf + ga) / p) : 0,
+          winPct: p > 0 ? Math.round((w / p) * 100) : 0,
+          drawPct: p > 0 ? Math.round((d / p) * 100) : 0,
+          lossPct: p > 0 ? Math.round((l / p) * 100) : 0
+        };
+      }
+
+      function buildPrompt(match, hRow, aRow) {
+        const home = match.homeTeam?.name || 'Home';
+        const away = match.awayTeam?.name || 'Away';
+        const lgLabel = (state.fixtures && state.fixtures.leagueLabel) || state.league;
+        const hs = calcStats(hRow);
+        const as = calcStats(aRow);
+        const lines = [];
+
+        lines.push(`Analisa pertandingan sepak bola berbasis data (PitchLens v2):`);
+        lines.push(`- Kompetisi: ${lgLabel}${match.matchday ? ` (Matchday ${match.matchday})` : ''}`);
+        lines.push(`- Pertandingan: ${home} (Home) vs ${away} (Away)`);
+        lines.push(`- Jadwal: ${formatIndoDate(state.date)} — ${formatWIB(match.utcDate)}`);
+        lines.push(`- Status saat ini: ${match.status}`);
+        const ftH = match.score?.fullTime?.home;
+        const ftA = match.score?.fullTime?.away;
+        if (ftH !== null && ftH !== undefined && ftA !== null && ftA !== undefined) {
+          lines.push(`- Skor tercatat: ${ftH}-${ftA}`);
+        }
+        lines.push('');
+
+        if (hs && as) {
+          lines.push(`SNAPSHOT KLASEMEN REAL-TIME (auto-fill dari football-data.org):`);
+          lines.push(`• ${home}: #${hs.pos} | ${hs.pts} poin dari ${hs.played} laga (${hs.wdl}) | Gol ${hs.gf}:${hs.ga} (GD ${hs.gd}) | PPG ${hs.ppg.toFixed(2)} | Avg GF ${hs.gfpg.toFixed(2)}, Avg GA ${hs.gapg.toFixed(2)}, Avg Total ${hs.totPg.toFixed(2)} | W/D/L ${hs.winPct}%/${hs.drawPct}%/${hs.lossPct}%`);
+          lines.push(`• ${away}: #${as.pos} | ${as.pts} poin dari ${as.played} laga (${as.wdl}) | Gol ${as.gf}:${as.ga} (GD ${as.gd}) | PPG ${as.ppg.toFixed(2)} | Avg GF ${as.gfpg.toFixed(2)}, Avg GA ${as.gapg.toFixed(2)}, Avg Total ${as.totPg.toFixed(2)} | W/D/L ${as.winPct}%/${as.drawPct}%/${as.lossPct}%`);
+          lines.push(`Catatan: field "form" di endpoint /standings tier gratis bernilai null, jadi tolong cari data form 5-10 laga terakhir & split Home/Away secara terpisah.`);
+        } else {
+          lines.push(`Snapshot klasemen: belum ter-load untuk kedua tim.`);
+        }
+
+        const extraItems = [];
+        if (state.manual.formNote.trim()) extraItems.push(`- Form / H2H: ${state.manual.formNote.trim()}`);
+        if (state.manual.injuries.trim()) extraItems.push(`- Cedera / Suspensi / Lineup: ${state.manual.injuries.trim()}`);
+        if (state.manual.odds.trim()) extraItems.push(`- Odds / Line AH & O/U: ${state.manual.odds.trim()}`);
+        if (state.manual.extra.trim()) extraItems.push(`- Catatan tambahan: ${state.manual.extra.trim()}`);
+        if (extraItems.length) {
+          lines.push('');
+          lines.push('DATA TAMBAHAN MANUAL:');
+          lines.push(...extraItems);
+        }
+
+        lines.push('');
+        lines.push(`Tolong buatkan breakdown terstruktur meliputi:`);
+        lines.push(`1. Form 5-10 laga terakhir & split Home/Away`);
+        lines.push(`2. Head-to-Head (H2H) relevan`);
+        lines.push(`3. Gol & timing gol (HT/FT, 15 menit akhir/awal)`);
+        lines.push(`4. xG/xGA, shots & SOT, possession, corners, cards`);
+        lines.push(`5. Tren BTTS & Over/Under`);
+        lines.push(`6. Pemain kunci, cedera/suspensi, prediksi lineup`);
+        lines.push(`7. Pergerakan odds & evaluasi value market (Asian Handicap & Over/Under, plus 1-2 opsi teraman beserta risikonya).`);
+        return lines.join('\n');
+      }
+
+      async function openMatchModal(match) {
+        state.selectedMatch = match;
+        elMatchModal.classList.add('open');
+        renderMatchModal(match, true);
+
+        if (!state.standingsMap[state.league]) {
+          try {
+            await getStandings(state.league, false);
+          } catch { /* tetap bisa tampil tanpa klasemen */ }
+        }
+        if (state.selectedMatch && state.selectedMatch.id === match.id) {
+          renderMatchModal(match, false);
+          if (state.tab === 'fixtures') renderFixtures(); // sekalian update badge rank di kartu
+        }
+      }
+
+      function renderMatchModal(match, loadingStd) {
+        const homeName = match.homeTeam?.name || 'Home';
+        const awayName = match.awayTeam?.name || 'Away';
+        const hRow = findStandingRow(state.league, homeName);
+        const aRow = findStandingRow(state.league, awayName);
+        const hs = calcStats(hRow);
+        const as = calcStats(aRow);
+        const stMeta = getStatusMeta(match.status, match.utcDate);
+        const promptText = buildPrompt(match, hRow, aRow);
+
+        let cmpHtml = '';
+        if (hs && as) {
+          const row = (lbl, hv, av, hWin, aWin) => `
+            <div class="cmp-row">
+              <div class="cmp-val ${hWin ? 'win' : ''}">${hv}</div>
+              <div class="cmp-lbl">${lbl}</div>
+              <div class="cmp-val ${aWin ? 'win' : ''}">${av}</div>
+            </div>
+          `;
+          cmpHtml = `
+            <div class="cmp-grid">
+              <div class="cmp-row hdr">
+                <div>${escapeHtml(shortTeam(homeName))}</div>
+                <div>Statistik Tabel</div>
+                <div>${escapeHtml(shortTeam(awayName))}</div>
+              </div>
+              ${row('Posisi', `#${hs.pos}`, `#${as.pos}`, hs.pos < as.pos, as.pos < hs.pos)}
+              ${row('Poin (Main)', `${hs.pts} (${hs.played})`, `${as.pts} (${as.played})`, hs.pts > as.pts, as.pts > hs.pts)}
+              ${row('W - D - L', hs.wdl, as.wdl, false, false)}
+              ${row('PPG', hs.ppg.toFixed(2), as.ppg.toFixed(2), hs.ppg > as.ppg, as.ppg > hs.ppg)}
+              ${row('Avg Gol Cetak', hs.gfpg.toFixed(2), as.gfpg.toFixed(2), hs.gfpg > as.gfpg, as.gfpg > hs.gfpg)}
+              ${row('Avg Kebobolan', hs.gapg.toFixed(2), as.gapg.toFixed(2), hs.gapg < as.gapg, as.gapg < hs.gapg)}
+              ${row('Avg Total Gol', hs.totPg.toFixed(2), as.totPg.toFixed(2), false, false)}
+              ${row('Win Rate', `${hs.winPct}%`, `${as.winPct}%`, hs.winPct > as.winPct, as.winPct > hs.winPct)}
+            </div>
+          `;
+        } else if (loadingStd) {
+          cmpHtml = `<div class="info-note" style="margin-bottom:12px;">Menarik data klasemen untuk auto-fill statistik...</div>`;
+        } else {
+          cmpHtml = `<div class="info-note" style="margin-bottom:12px;">Data klasemen untuk salah satu/kedua tim belum ditemukan di tabel liga ini.</div>`;
+        }
+
+        elMatchModalBody.innerHTML = `
+          <div class="hero-vs">
+            <div class="mc-head" style="margin-bottom:8px;">
+              <span>${escapeHtml(formatIndoDate(state.date))} • ${escapeHtml(formatWIB(match.utcDate))}</span>
+              <span class="status-pill ${stMeta.cls}">${escapeHtml(stMeta.label)}</span>
+            </div>
+            <div class="mc-body">
+              <div class="team-col">
+                <div class="crest-wrap">${crestHtml(match.homeTeam?.crest, homeName)}</div>
+                <div class="team-name">${escapeHtml(homeName)}</div>
+              </div>
+              <div class="score-col"><div class="score-vs">VS</div></div>
+              <div class="team-col">
+                <div class="crest-wrap">${crestHtml(match.awayTeam?.crest, awayName)}</div>
+                <div class="team-name">${escapeHtml(awayName)}</div>
+              </div>
+            </div>
+          </div>
+
+          ${cmpHtml}
+
+          <div class="field-group">
+            <label>Opsional — Data Tambahan sebelum Salin Prompt</label>
+            <input class="field-input" id="mForm" placeholder="Form 5 laga / H2H (mis: ARS WWLWW, H2H 3-1)" value="${escapeHtml(state.manual.formNote)}" />
+          </div>
+          <div class="two-col">
+            <div class="field-group">
+              <input class="field-input" id="mInj" placeholder="Absen / Cedera / Rotasi" value="${escapeHtml(state.manual.injuries)}" />
+            </div>
+            <div class="field-group">
+              <input class="field-input" id="mOdds" placeholder="Odds / AH / O/U" value="${escapeHtml(state.manual.odds)}" />
+            </div>
+          </div>
+          <div class="field-group">
+            <input class="field-input" id="mExtra" placeholder="Catatan lain (mis: fokus corner / HT)" value="${escapeHtml(state.manual.extra)}" />
+          </div>
+
+          <button class="btn btn-primary btn-block" id="btnCopyPrompt">Salin Prompt Analisa PitchLens</button>
+          <button class="btn btn-secondary btn-block" style="margin-top:8px;" id="btnTogglePreview">Lihat / Edit Preview Prompt</button>
+          <textarea class="prompt-box hidden" id="promptPreview" readonly>${escapeHtml(promptText)}</textarea>
+        `;
+
+        const updatePromptPreview = () => {
+          const box = document.getElementById('promptPreview');
+          if (box) box.value = buildPrompt(match, hRow, aRow);
+        };
+
+        ['mForm', 'mInj', 'mOdds', 'mExtra'].forEach((id, idx) => {
+          const keys = ['formNote', 'injuries', 'odds', 'extra'];
+          document.getElementById(id).addEventListener('input', e => {
+            state.manual[keys[idx]] = e.target.value;
+            updatePromptPreview();
+          });
+        });
+
+        document.getElementById('btnTogglePreview').addEventListener('click', () => {
+          const box = document.getElementById('promptPreview');
+          box.classList.toggle('hidden');
+        });
+
+        document.getElementById('btnCopyPrompt').addEventListener('click', async () => {
+          const text = buildPrompt(match, hRow, aRow);
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast('Prompt tersalin! Tinggal paste ke AI.');
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Prompt tersalin!');
+          }
+        });
+      }
+
+      // Wire Global Events
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.tab;
+          if (t === state.tab) return;
+          state.tab = t;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+          elViewFixtures.classList.toggle('hidden', t !== 'fixtures');
+          elViewStandings.classList.toggle('hidden', t !== 'standings');
+          if (t === 'fixtures') loadFixtures(false);
+          else loadStandings(false);
+        });
+      });
+
+      document.querySelectorAll('.date-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.date = shiftDate(todayWIB, Number(chip.dataset.shift));
+          syncDateUI();
+          loadFixtures(false);
+        });
+      });
+
+      elDatePicker.addEventListener('change', e => {
+        if (!e.target.value) return;
+        state.date = e.target.value;
+        syncDateUI();
+        loadFixtures(false);
+      });
+
+      document.querySelectorAll('#statusFilters .f-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statusFilter = btn.dataset.filter;
+          document.querySelectorAll('#statusFilters .f-chip').forEach(b => b.classList.toggle('active', b === btn));
+          renderFixtures();
+        });
+      });
+
+      document.getElementById('btnRefresh').addEventListener('click', () => {
+        if (state.tab === 'fixtures') loadFixtures(true);
+        else loadStandings(true);
+        showToast('Memuat ulang data terbaru...');
+      });
+
+      document.getElementById('btnCloseMatch').addEventListener('click', () => elMatchModal.classList.remove('open'));
+      elMatchModal.addEventListener('click', e => {
+        if (e.target === elMatchModal) elMatchModal.classList.remove('open');
+      });
+
+      document.getElementById('btnSettings').addEventListener('click', () => {
+        elApiInput.value = state.apiBase;
+        elSettingsModal.classList.add('open');
+      });
+      document.getElementById('btnCloseSettings').addEventListener('click', () => elSettingsModal.classList.remove('open'));
+      elSettingsModal.addEventListener('click', e => {
+        if (e.target === elSettingsModal) elSettingsModal.classList.remove('open');
+      });
+
+      document.getElementById('btnSaveApi').addEventListener('click', () => {
+        const val = elApiInput.value.trim().replace(/\/+$/, '');
+        if (!val.startsWith('http')) {
+          showToast('URL harus diawali https://');
+          return;
+        }
+        state.apiBase = val;
+        try { localStorage.setItem(STORAGE_API_KEY, val); } catch {}
+        clearAllCache();
+        elSettingsModal.classList.remove('open');
+        showToast('URL backend disimpan');
+        if (state.tab === 'fixtures') loadFixtures(true);
+        else loadStandings(true);
+      });
+
+      document.getElementById('btnClearCache').addEventListener('click', () => {
+        clearAllCache();
+        showToast('Cache lokal dibersihkan');
+      });
+
+      // Boot
+      renderLeaguePills();
+      syncDateUI();
+      loadFixtures(false);
+    })();
+  </script>
+</body>
+</html>
