@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0f17" />
   <title>PitchLens v3.2 — Auto Analytics</title>
   <style>
@@ -40,7 +40,8 @@
       max-width: 540px;
       margin: 0 auto;
       min-height: 100vh;
-      padding-bottom: 40px;
+      min-height: 100dvh;
+      padding-bottom: calc(40px + env(safe-area-inset-bottom));
     }
 
     /* Sticky Topbar */
@@ -51,7 +52,7 @@
       background: rgba(11, 15, 23, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 14px 10px;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 10px;
     }
     .brand-row {
       display: flex;
@@ -472,21 +473,43 @@
     .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
-    /* Bottom Sheet Modal */
+    .btn-back {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-back:active { transform: scale(0.96); border-color: var(--accent); }
+
+    /* Bottom Sheet Modal (Safe-Area Aware untuk Brave Android) */
     .backdrop {
       position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(0, 0, 0, 0.74);
+      top: 0; left: 0; right: 0; bottom: 0;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.78);
       display: none;
       align-items: flex-end;
       justify-content: center;
+      padding-top: max(12px, env(safe-area-inset-top));
     }
     .backdrop.open { display: flex; }
     .sheet {
       width: 100%;
       max-width: 540px;
-      max-height: 92vh;
+      max-height: 100%;
       background: var(--bg);
       border-top: 1px solid var(--border);
       border-radius: 20px 20px 0 0;
@@ -500,16 +523,33 @@
       to { transform: translateY(0); opacity: 1; }
     }
     .sheet-head {
-      padding: 12px 16px;
+      flex: 0 0 auto;
+      padding: 11px 14px;
       border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
       align-items: center;
       background: var(--surface);
       gap: 8px;
+      z-index: 2;
     }
-    .sheet-head h2 { margin: 0; font-size: 15px; font-weight: 800; }
-    .sheet-body { padding: 14px 16px 28px; overflow-y: auto; }
+    .sheet-head h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sheet-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 14px 16px calc(32px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
 
     /* Cards inside Modal */
     .section-card {
@@ -572,6 +612,132 @@
     .cmp-val { font-weight: 700; }
     .cmp-val.win { color: var(--accent); }
     .cmp-val.tight { color: var(--blue); }
+
+    /* Lineup & Injuries UI */
+    .lu-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 10px;
+    }
+    .lu-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 5px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lu-tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .lu-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 9px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .lu-subhdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      margin: 8px 0 5px;
+    }
+    .lu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .lu-player {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid rgba(37, 48, 70, 0.7);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .lu-jersey {
+      width: 26px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(11, 15, 23, 0.65);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--blue);
+    }
+    .lu-pname {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .lu-sub-in { color: var(--accent); font-size: 10.5px; font-weight: 800; margin-left: 4px; }
+    .lu-sub-out { color: #fca5a5; font-size: 10.5px; font-weight: 800; margin-left: 4px; }
+    .lu-pos {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(11, 15, 23, 0.55);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .inj-card {
+      background: var(--surface-2);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 9px;
+      padding: 7px 9px;
+      margin-bottom: 5px;
+    }
+    .inj-card.doubt { border-color: rgba(245, 158, 11, 0.4); }
+    .inj-card.other { border-color: var(--border); }
+    .inj-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .inj-badge {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--red-soft);
+      color: #fca5a5;
+      white-space: nowrap;
+    }
+    .inj-badge.doubt { background: var(--amber-soft); color: #fcd34d; }
+    .inj-badge.other { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+    .inj-detail { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
 
     /* Form Badges */
     .form-wrap { display: flex; flex-direction: column; gap: 8px; }
@@ -988,7 +1154,7 @@
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(80px);
       background: #f8fafc;
@@ -1073,8 +1239,9 @@
   <div class="backdrop" id="matchModal">
     <div class="sheet">
       <div class="sheet-head">
-        <h2>Analisa PitchLens v3.2</h2>
-        <button class="icon-btn" id="btnCloseMatch">Tutup</button>
+        <button type="button" class="btn-back" id="btnBackMatch">← Kembali</button>
+        <h2>Analisa Match</h2>
+        <button type="button" class="icon-btn sq" id="btnCloseMatchX" title="Tutup">✕</button>
       </div>
       <div class="sheet-body" id="matchModalBody"></div>
     </div>
@@ -1084,8 +1251,9 @@
   <div class="backdrop" id="tutorialModal">
     <div class="sheet">
       <div class="sheet-head">
-        <h2>Panduan Singkat PitchLens</h2>
-        <button class="icon-btn" id="btnCloseTutorial">Tutup</button>
+        <button type="button" class="btn-back" id="btnBackTutorial">← Kembali</button>
+        <h2>Panduan PitchLens</h2>
+        <button type="button" class="icon-btn sq" id="btnCloseTutorialX" title="Tutup">✕</button>
       </div>
       <div class="sheet-body">
         <div class="section-card">
@@ -1099,11 +1267,11 @@
           </div>
           <div class="tut-step">
             <div class="tut-num">2</div>
-            <div class="tut-text">Tekan <b>Tarik Analisa Mendalam</b> untuk menghitung <b>Fair Odds Poisson</b>, profil pertahanan, H2H, dan <b>peringatan jadwal padat / rotasi</b>.</div>
+            <div class="tut-text">Tekan <b>Cek Lineup &amp; Cedera (ESPN)</b> buat lihat starter/cadangan/absen on-demand, dan <b>Tarik Analisa Mendalam</b> buat <b>Fair Odds Poisson</b> + <b>peringatan jadwal padat / rotasi</b>.</div>
           </div>
           <div class="tut-step">
             <div class="tut-num">3</div>
-            <div class="tut-text">Masukkan harga bandar ke <b>Kalkulator Value Edge</b> (atau tap tombol quick-fill dari Odds Indikatif) → lalu klik <b>Buat Narasi Taktis</b> atau <b>Salin Prompt</b>.</div>
+            <div class="tut-text">Masukkan harga bandar ke <b>Kalkulator Value Edge</b> → lalu klik <b>Buat Narasi Taktis</b> atau <b>Salin Prompt</b>. Gunakan tombol <b>← Kembali</b> atau swipe-back HP untuk menutup sheet.</div>
           </div>
         </div>
 
@@ -1114,7 +1282,7 @@
           <div class="tut-legend">
             <div class="tut-legend-row">
               <span class="badge-cache blue">• Titik Biru</span>
-              <span>Sumber <b>ESPN API</b> (ringan, tanpa split H/A).</span>
+              <span>Sumber <b>ESPN API</b> (ringan, tanpa split H/A &amp; congestion 14 hr).</span>
             </div>
             <div class="tut-legend-row">
               <span class="badge-cache live">Liga Musim Ini ✓</span>
@@ -1126,11 +1294,11 @@
             </div>
             <div class="tut-legend-row">
               <span class="cong-pill high">Habis non-liga</span>
-              <span>Baru main piala/Eropa tengah pekan — waspada rotasi &amp; cek lineup H-1 jam.</span>
+              <span>Baru main piala/Eropa — waspada rotasi &amp; cek lineup H-1 jam.</span>
             </div>
             <div class="tut-legend-row">
-              <span class="cong-pill warn">3 laga liga / 14 hr</span>
-              <span>Jadwal mulai padat (naik merah saat ≥ 4 laga / 14 hr).</span>
+              <span class="cong-pill warn">3 laga / 14 hr</span>
+              <span>Jadwal mulai padat (naik merah saat ≥ 4 laga / 14 hr lintas kompetisi).</span>
             </div>
             <div class="tut-legend-row">
               <span class="def-pill">🛡 Pertahanan ketat</span>
@@ -1140,7 +1308,7 @@
         </div>
 
         <div class="info-note" style="margin-top:0; margin-bottom:12px;">
-          <b>Catatan jujur:</b> Model Poisson di sini murni berbasis statistik gol. Untuk laga besar, selalu cek kabar <b>cedera &amp; lineup</b> ±1 jam sebelum kick-off (masukkan di bagian <b>Fallback: Catatan Manual</b> lalu salin prompt), dan tetap <b>SKIP</b> kalau EV negatif atau kena Red Flag berat.
+          <b>Catatan jujur:</b> Model Poisson di sini murni berbasis statistik gol. Untuk laga besar, selalu cek kartu <b>Lineup &amp; Cedera</b> ±1 jam sebelum kick-off, dan tetap <b>SKIP</b> kalau EV negatif atau kena Red Flag berat.
         </div>
 
         <button class="btn btn-primary btn-block" id="btnGotTutorial">Oke, Paham!</button>
@@ -1152,8 +1320,9 @@
   <div class="backdrop" id="settingsModal">
     <div class="sheet">
       <div class="sheet-head">
+        <button type="button" class="btn-back" id="btnBackSettings">← Kembali</button>
         <h2>Pengaturan Backend</h2>
-        <button class="icon-btn" id="btnCloseSettings">Tutup</button>
+        <button type="button" class="icon-btn sq" id="btnCloseSettingsX" title="Tutup">✕</button>
       </div>
       <div class="sheet-body">
         <div class="field-group">
@@ -1168,11 +1337,12 @@
         <div id="healthStatusBox" class="info-note hidden"></div>
 
         <div class="info-note">
-          Endpoint aktif (kompatibel backend v3.1):<br/>
+          Endpoint aktif (kompatibel backend v3.2):<br/>
           • <code>/api/health</code><br/>
           • <code>/api/fixtures?date=YYYY-MM-DD&amp;league=SLUG</code><br/>
           • <code>/api/standings?league=SLUG</code><br/>
           • <code>/api/match-context?matchId=&amp;homeId=&amp;awayId=&amp;league=&amp;date=&amp;kickoffUtc=</code><br/>
+          • <code>/api/lineup?matchId=&amp;league=&amp;home=&amp;away=&amp;date=&amp;kickoffUtc=</code><br/>
           • <code>POST /api/analyze</code> (Workers AI + Value Edge)<br/><br/>
           Titik biru pada pill liga menandakan sumber <b>ESPN API</b> (Turki, Belgia, SPL, Liga 1 ID, ISL, IFL). Kuota gratis <b>football-data.org</b> = 10 req/menit (di-cache server + browser 30 menit).
         </div>
@@ -1187,8 +1357,10 @@
       const DEFAULT_API = 'https://gg.arusadi162.workers.dev';
       const STORAGE_API_KEY = 'pitchlens_api_base';
       const STORAGE_TUT_KEY = 'pitchlens_tut_seen_v32';
-      const CACHE_VER = 'v31'; // Tetap selaras dengan schema backend v3.1 agar cache tidak terbuang
-      const CTX_TTL_MS = 30 * 60 * 1000; // 30 menit
+      const CACHE_VER = 'v32';
+      const CTX_TTL_MS = 30 * 60 * 1000;
+      const LINEUP_TTL_ACTIVE_MS = 3 * 60 * 1000;
+      const LINEUP_TTL_FT_MS = 60 * 60 * 1000;
 
       const LEAGUES = [
         { slug: 'premier_league', label: 'Premier League', short: 'EPL', hasRel: true, provider: 'fd' },
@@ -1216,7 +1388,10 @@
         REST_UNDER_3D: 'Istirahat < 3 hari',
         H2H_UNAVAILABLE: 'H2H tidak tersedia',
         NO_HOME_AWAY_SPLIT: 'Tanpa split H/A',
-        UNFILTERED_COMPETITIONS: 'Kompetisi belum terfilter'
+        UNFILTERED_COMPETITIONS: 'Kompetisi belum terfilter',
+        CONGESTION_HIGH: 'Jadwal padat (≥ 4 laga / 14 hr)',
+        RECENT_NON_LEAGUE_FATIGUE: 'Habis non-liga (istirahat ≤ 3 hr)',
+        UPCOMING_ROTATION_RISK: 'Potensi rotasi (non-liga ≤ 4 hr lagi)'
       };
 
       const SPLIT_SCOPE_LABELS = {
@@ -1343,6 +1518,10 @@
         return `pl_ctx_${CACHE_VER}_${leagueSlug}_${matchId}`;
       }
 
+      function getLineupCacheKey(leagueSlug, matchId) {
+        return `pl_lineup_${CACHE_VER}_${leagueSlug}_${matchId}`;
+      }
+
       function cacheGet(key, maxAgeMs) {
         try {
           const raw = localStorage.getItem(key);
@@ -1364,11 +1543,18 @@
       function clearAllCache() {
         try {
           Object.keys(localStorage)
-            .filter(k => k.startsWith('pl_fix_') || k.startsWith('pl_std_') || k.startsWith('pl_ctx_'))
+            .filter(k =>
+              k.startsWith('pl_fix_') ||
+              k.startsWith('pl_std_') ||
+              k.startsWith('pl_ctx_') ||
+              k.startsWith('pl_lineup_')
+            )
             .forEach(k => localStorage.removeItem(k));
         } catch {}
         state.standingsMap = {};
         state.ctxMap = {};
+        state.lineupMap = {};
+        state.lineupError = {};
       }
 
       function parseDecimal(val) {
@@ -1396,21 +1582,38 @@
         return Number.isFinite(n) ? n.toFixed(2) : '-';
       }
 
-      // Deteksi jadwal padat & indikasi rotasi (otomatis baca field backend `congestion` bila tersedia nanti)
+      // Sinkron penuh dengan skema `congestion` Backend PitchLens v3.2
       function analyzeScheduleCongestion(sideCtx, kickoffUtc) {
         if (!sideCtx) return null;
-        const restDays = (sideCtx.restDays !== null && sideCtx.restDays !== undefined && Number.isFinite(Number(sideCtx.restDays)))
-          ? Number(sideCtx.restDays) : null;
-        const leagueRestDays = (sideCtx.leagueRestDays !== null && sideCtx.leagueRestDays !== undefined && Number.isFinite(Number(sideCtx.leagueRestDays)))
-          ? Number(sideCtx.leagueRestDays) : null;
+        const be = sideCtx.congestion || null;
+        const restDays = (be?.restDays !== undefined && be?.restDays !== null && Number.isFinite(Number(be.restDays)))
+          ? Number(be.restDays)
+          : ((sideCtx.restDays !== null && sideCtx.restDays !== undefined && Number.isFinite(Number(sideCtx.restDays)))
+            ? Number(sideCtx.restDays) : null);
+        const leagueRestDays = (be?.leagueRestDays !== undefined && be?.leagueRestDays !== null && Number.isFinite(Number(be.leagueRestDays)))
+          ? Number(be.leagueRestDays)
+          : ((sideCtx.leagueRestDays !== null && sideCtx.leagueRestDays !== undefined && Number.isFinite(Number(sideCtx.leagueRestDays)))
+            ? Number(sideCtx.leagueRestDays) : null);
+
+        // Jika backend v3.2 menandai congestion belum tersedia (mis. ESPN), jangan tampilkan badge menyesatkan
+        if (be && be.available === false && !be.upcomingAvailable) {
+          return {
+            level: 'ok',
+            unavailable: true,
+            restDays,
+            leagueRestDays,
+            matches14dTotal: null,
+            leagueMatches14d: null,
+            badges: [],
+            summary: null
+          };
+        }
 
         const kickoffMs = kickoffUtc ? new Date(kickoffUtc).getTime() : NaN;
         const recent = Array.isArray(sideCtx.recentMatches) ? sideCtx.recentMatches : [];
 
         let leagueMatches14d = 0;
-        let leagueMatches21d = 0;
         let hasValidRecentDates = false;
-
         if (Number.isFinite(kickoffMs) && recent.length > 0) {
           recent.forEach(m => {
             if (!m || !m.date) return;
@@ -1420,24 +1623,33 @@
             if (diffDays <= 0.1) return;
             hasValidRecentDates = true;
             if (diffDays <= 14.5) leagueMatches14d += 1;
-            if (diffDays <= 21.5) leagueMatches21d += 1;
           });
         }
 
-        const be = sideCtx.congestion || null;
-        const midweekNonLeague = be?.midweekNonLeague ?? (
+        const playedNonLeagueLast = be?.playedNonLeagueLast ?? be?.midweekNonLeague ?? (
           restDays !== null &&
           leagueRestDays !== null &&
           (leagueRestDays - restDays) >= 2 &&
           restDays <= 4
         );
+        const lastMatchComp = be?.lastMatchComp || null;
+        const matches14dTotal = (be?.matches14d !== null && be?.matches14d !== undefined && Number.isFinite(Number(be.matches14d)))
+          ? Number(be.matches14d) : null;
+        const matches7dTotal = (be?.matches7d !== null && be?.matches7d !== undefined && Number.isFinite(Number(be.matches7d)))
+          ? Number(be.matches7d) : null;
+        const nonLeague14d = (be?.nonLeagueMatches14d !== null && be?.nonLeagueMatches14d !== undefined && Number.isFinite(Number(be.nonLeagueMatches14d)))
+          ? Number(be.nonLeagueMatches14d) : 0;
 
         const upcomingGapDays = (be?.nextMatchInDays !== null && be?.nextMatchInDays !== undefined && Number.isFinite(Number(be.nextMatchInDays)))
           ? Number(be.nextMatchInDays) : null;
         const upcomingCompetition = be?.nextMatchCompetition || null;
+        const upcomingIsNonLeague = !!be?.nextMatchIsNonLeague;
+        const upcomingWithin4d = be?.nextMatchWithin4d ?? (upcomingGapDays !== null && upcomingGapDays <= 4);
 
         const badges = [];
-        let level = 'ok'; // 'ok' | 'warn' | 'high'
+        let level = 'ok';
+        if (be?.level === 'HIGH') level = 'high';
+        else if (be?.level === 'MEDIUM') level = 'warn';
 
         if (restDays !== null && restDays < 3) {
           level = 'high';
@@ -1447,54 +1659,75 @@
           badges.push({ cls: 'warn', text: `Jeda mepet (${restDays} hr)` });
         }
 
-        if (midweekNonLeague) {
-          if (restDays !== null && restDays < 4) level = 'high';
+        if (playedNonLeagueLast) {
+          if (restDays !== null && restDays <= 3) level = 'high';
           else if (level === 'ok') level = 'warn';
-          const gapLabel = (restDays !== null && leagueRestDays !== null)
-            ? ` (${restDays} vs ${leagueRestDays} hr liga)`
-            : '';
-          badges.push({ cls: 'high', text: `Habis non-liga${gapLabel}` });
+          badges.push({
+            cls: (restDays !== null && restDays <= 3) ? 'high' : 'warn',
+            text: `Habis non-liga${lastMatchComp ? `: ${lastMatchComp}` : ''}`
+          });
         }
 
-        if (be?.matches14d != null && Number(be.matches14d) >= 4) {
-          level = 'high';
-          badges.push({ cls: 'high', text: `PADAT: ${be.matches14d} laga / 14 hr` });
-        } else if (hasValidRecentDates && leagueMatches14d >= 4) {
-          level = 'high';
-          badges.push({ cls: 'high', text: `PADAT: ${leagueMatches14d} laga liga / 14 hr` });
-        } else if (hasValidRecentDates && leagueMatches14d === 3) {
-          if (level === 'ok') level = 'warn';
-          badges.push({ cls: 'warn', text: `3 laga liga / 14 hr` });
+        if (matches14dTotal !== null) {
+          const nlSuffix = nonLeague14d > 0 ? ` (${nonLeague14d} non-liga)` : '';
+          if (matches14dTotal >= 4) {
+            level = 'high';
+            badges.push({ cls: 'high', text: `PADAT: ${matches14dTotal} laga / 14 hr${nlSuffix}` });
+          } else if (matches14dTotal === 3) {
+            if (level === 'ok') level = 'warn';
+            badges.push({ cls: 'warn', text: `3 laga / 14 hr${nlSuffix}` });
+          } else if (matches14dTotal >= 1) {
+            badges.push({ cls: '', text: `${matches14dTotal} laga / 14 hr${nlSuffix}` });
+          }
+        } else if (hasValidRecentDates) {
+          if (leagueMatches14d >= 4) {
+            level = 'high';
+            badges.push({ cls: 'high', text: `PADAT: ${leagueMatches14d} laga liga / 14 hr` });
+          } else if (leagueMatches14d === 3) {
+            if (level === 'ok') level = 'warn';
+            badges.push({ cls: 'warn', text: `3 laga liga / 14 hr` });
+          } else if (leagueMatches14d >= 1) {
+            badges.push({ cls: '', text: `${leagueMatches14d} laga liga / 14 hr` });
+          }
         }
 
-        if (upcomingGapDays !== null && upcomingGapDays <= 4) {
-          if (level === 'ok') level = 'warn';
+        if (matches7dTotal !== null && matches7dTotal >= 3) {
+          level = 'high';
+          badges.push({ cls: 'high', text: `${matches7dTotal} laga / 7 hr` });
+        }
+
+        if (upcomingGapDays !== null && upcomingWithin4d) {
+          if (upcomingIsNonLeague) level = 'high';
+          else if (level === 'ok') level = 'warn';
           const nextLbl = upcomingCompetition ? ` (${upcomingCompetition})` : '';
-          badges.push({ cls: 'warn', text: `Laga berikut ${upcomingGapDays} hr lagi${nextLbl}` });
+          badges.push({
+            cls: upcomingIsNonLeague ? 'high' : 'warn',
+            text: `Laga berikut ${upcomingGapDays} hr lagi${nextLbl}${upcomingIsNonLeague ? ' • Rotasi?' : ''}`
+          });
         }
 
         const noteParts = [];
-        if (be?.matches14d != null) noteParts.push(`${be.matches14d} laga/14hr`);
-        else if (hasValidRecentDates) noteParts.push(`${leagueMatches14d} laga liga/14hr • ${leagueMatches21d} liga/21hr`);
-        if (midweekNonLeague) noteParts.push('habis main piala/non-liga tengah pekan');
-        if (restDays !== null && restDays < 3) noteParts.push('rawan kelelahan & rotasi');
-        else if (midweekNonLeague) noteParts.push('cek starter/lineup H-1 jam');
-        if (upcomingGapDays !== null && upcomingGapDays <= 4) {
-          noteParts.push(`laga berikut ${upcomingGapDays} hr lagi${upcomingCompetition ? ` (${upcomingCompetition})` : ''}`);
+        if (matches14dTotal !== null) noteParts.push(`${matches14dTotal} laga/14hr`);
+        else if (hasValidRecentDates) noteParts.push(`${leagueMatches14d} laga liga/14hr`);
+        if (playedNonLeagueLast) noteParts.push(`habis main non-liga${lastMatchComp ? ` (${lastMatchComp})` : ''}`);
+        if (upcomingGapDays !== null && upcomingWithin4d) {
+          noteParts.push(`berikutnya ${upcomingGapDays} hr lagi${upcomingCompetition ? ` (${upcomingCompetition})` : ''}`);
         }
 
         return {
           level,
+          label: be?.label || (level === 'high' ? 'PADAT' : level === 'warn' ? 'WASPADA' : 'ISTIRAHAT CUKUP'),
           restDays,
           leagueRestDays,
-          matches14dTotal: be?.matches14d ?? null,
+          matches14dTotal,
           leagueMatches14d: hasValidRecentDates ? leagueMatches14d : null,
-          leagueMatches21d: hasValidRecentDates ? leagueMatches21d : null,
-          midweekNonLeague,
+          playedNonLeagueLast,
+          lastMatchComp,
           upcomingGapDays,
           upcomingCompetition,
+          upcomingIsNonLeague,
           badges,
-          summary: noteParts.length ? noteParts.join(' | ') : null
+          summary: be?.summary || (noteParts.length ? noteParts.join(' | ') : null)
         };
       }
 
@@ -1510,6 +1743,10 @@
         ctxMap: {},
         ctxLoading: {},
         ctxError: {},
+        lineupMap: {},
+        lineupLoading: {},
+        lineupError: {},
+        lineupTabByMatch: {},
         aiByMatch: {},
         aiLoading: {},
         manualByMatch: {},
@@ -1571,10 +1808,63 @@
         toastTimer = setTimeout(() => elToast.classList.remove('show'), 2400);
       }
 
-      function closeTutorial() {
-        elTutorialModal.classList.remove('open');
-        try { localStorage.setItem(STORAGE_TUT_KEY, '1'); } catch {}
+      // Modal & History API Back Button Manager
+      let modalHistoryDepth = 0;
+
+      function syncBodyLock() {
+        const anyOpen = elMatchModal.classList.contains('open') ||
+                        elTutorialModal.classList.contains('open') ||
+                        elSettingsModal.classList.contains('open');
+        document.body.style.overflow = anyOpen ? 'hidden' : '';
       }
+
+      function openModal(el, key) {
+        const alreadyOpen = el.classList.contains('open');
+        el.classList.add('open');
+        syncBodyLock();
+        if (!alreadyOpen) {
+          try {
+            history.pushState({ plModal: key }, '');
+            modalHistoryDepth += 1;
+          } catch {}
+        }
+      }
+
+      function closeModal(el, fromPopState = false) {
+        if (!el.classList.contains('open')) return;
+        el.classList.remove('open');
+        if (el === elTutorialModal) {
+          try { localStorage.setItem(STORAGE_TUT_KEY, '1'); } catch {}
+        }
+        if (el === elMatchModal) {
+          state.selectedMatch = null;
+        }
+        syncBodyLock();
+        if (!fromPopState && modalHistoryDepth > 0) {
+          modalHistoryDepth -= 1;
+          try { history.back(); } catch {}
+        }
+      }
+
+      window.addEventListener('popstate', () => {
+        if (elMatchModal.classList.contains('open')) {
+          modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+          closeModal(elMatchModal, true);
+        } else if (elSettingsModal.classList.contains('open')) {
+          modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+          closeModal(elSettingsModal, true);
+        } else if (elTutorialModal.classList.contains('open')) {
+          modalHistoryDepth = Math.max(0, modalHistoryDepth - 1);
+          closeModal(elTutorialModal, true);
+        }
+      });
+
+      window.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (elMatchModal.classList.contains('open')) closeModal(elMatchModal);
+        else if (elSettingsModal.classList.contains('open')) closeModal(elSettingsModal);
+        else if (elTutorialModal.classList.contains('open')) closeModal(elTutorialModal);
+      });
 
       async function fetchJson(path, options = {}) {
         const res = await fetch(`${state.apiBase}${path}`, {
@@ -1645,6 +1935,62 @@
         return null;
       }
 
+      function getCachedLineup(leagueSlug, matchId, isFinished = false) {
+        const k = getLineupCacheKey(leagueSlug, matchId);
+        const ttl = isFinished ? LINEUP_TTL_FT_MS : LINEUP_TTL_ACTIVE_MS;
+        if (state.lineupMap[k]) return state.lineupMap[k];
+        const cached = cacheGet(k, ttl);
+        if (cached) {
+          state.lineupMap[k] = cached;
+          return cached;
+        }
+        return null;
+      }
+
+      async function loadLineup(match, force = false) {
+        const matchId = match.id;
+        const leagueSlug = state.league;
+        const lgInfo = getLeagueInfo(leagueSlug);
+        const isFt = String(match.status || '').toUpperCase() === 'FINISHED';
+        const lKey = getLineupCacheKey(leagueSlug, matchId);
+        const ctx = getCachedCtx(leagueSlug, matchId);
+
+        if (!force) {
+          const existing = getCachedLineup(leagueSlug, matchId, isFt);
+          if (existing) {
+            state.lineupError[lKey] = null;
+            if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false, true);
+            return;
+          }
+        }
+
+        state.lineupLoading[lKey] = true;
+        state.lineupError[lKey] = null;
+        if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false, true);
+
+        try {
+          const params = new URLSearchParams({
+            matchId: String(match.uid || match.id),
+            league: leagueSlug,
+            home: match.homeTeam?.name || '',
+            away: match.awayTeam?.name || '',
+            date: state.date
+          });
+          if (match.utcDate) params.set('kickoffUtc', match.utcDate);
+          if (match.competitionCode) params.set('competitionCode', match.competitionCode);
+          else if (ctx?.competitionCode && lgInfo.provider === 'fd') params.set('competitionCode', ctx.competitionCode);
+
+          const data = await fetchJson(`/api/lineup?${params.toString()}`);
+          state.lineupMap[lKey] = data;
+          cacheSet(lKey, data);
+        } catch (err) {
+          state.lineupError[lKey] = err.message || 'Gagal mengambil lineup dari ESPN.';
+        } finally {
+          state.lineupLoading[lKey] = false;
+          if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false, true);
+        }
+      }
+
       async function loadMatchContext(match, force = false) {
         const matchId = match.id;
         const leagueSlug = state.league;
@@ -1656,7 +2002,7 @@
 
         if (!matchId || homeId === undefined || homeId === null || awayId === undefined || awayId === null) {
           state.ctxError[cKey] = 'ID tim/laga tidak lengkap untuk memanggil /api/match-context.';
-          if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false);
+          if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false, true);
           return;
         }
 
@@ -1664,14 +2010,14 @@
           const existing = getCachedCtx(leagueSlug, matchId);
           if (existing) {
             state.ctxError[cKey] = null;
-            if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false);
+            if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false, true);
             return;
           }
         }
 
         state.ctxLoading[cKey] = true;
         state.ctxError[cKey] = null;
-        if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false);
+        if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false, true);
 
         try {
           const params = new URLSearchParams({
@@ -1693,7 +2039,7 @@
             : err.message;
         } finally {
           state.ctxLoading[cKey] = false;
-          if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false);
+          if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false, true);
         }
       }
 
@@ -1873,7 +2219,7 @@
               </div>
               <div class="mc-foot">
                 <span>${escapeHtml(formatWIB(m.utcDate))}</span>
-                <span>${m.odds ? `<span class="mc-odds-dot">ODDS</span> ` : ''}${hasCtx ? `<span class="mc-cached-dot">READY</span> ` : ''}Analisa Poisson &amp; EV →</span>
+                <span>${m.odds ? `<span class="mc-odds-dot">ODDS</span> ` : ''}${hasCtx ? `<span class="mc-cached-dot">READY</span> ` : ''}Analisa &amp; Lineup →</span>
               </div>
             </article>
           `;
@@ -1950,7 +2296,7 @@
             </div>
           </div>
           <div class="info-note">
-            Untuk melihat <b>Form &amp; Tren Terbaru</b>, <b>Jadwal Padat / Rawan Rotasi</b>, <b>Split Kandang/Tandang khusus liga</b>, dan <b>Value Edge (%)</b>, buka tab <b>Jadwal</b> → ketuk laga → tekan <b>Tarik Analisa Mendalam</b>.
+            Untuk melihat <b>Lineup &amp; Cedera (ESPN)</b>, <b>Jadwal Padat / Rotasi</b>, <b>Split Kandang/Tandang</b>, dan <b>Value Edge (%)</b>, buka tab <b>Jadwal</b> → ketuk laga.
           </div>
         `;
       }
@@ -2072,7 +2418,7 @@
               </div>
             </div>
             ${pushPct != null ? `<div class="muted-xs">⚠ Garis whole-line: peluang <b>Push / Refund (selisih tepat 1 gol)</b> model ≈ <b>${(pushPct * 100).toFixed(1)}%</b>.</div>` : ''}
-            <div class="muted-xs">Catatan: estimasi statistik dari model Poisson murni (belum memasukkan absen pemain/pergerakan line). Quarter Kelly hanya referensi ukuran risiko.</div>
+            <div class="muted-xs">Catatan: estimasi statistik dari model Poisson murni. Quarter Kelly hanya referensi ukuran risiko.</div>
           `;
         }
 
@@ -2115,14 +2461,188 @@
       }
 
       function renderCongestionPills(cong) {
-        if (!cong) return '';
+        if (!cong || cong.unavailable) return '';
         if (cong.badges && cong.badges.length > 0) {
           return `<div class="cong-strip">${cong.badges.map(b => `<span class="cong-pill ${escapeHtml(b.cls)}">${escapeHtml(b.text)}</span>`).join('')}</div>`;
         }
-        if (cong.leagueMatches14d !== null && cong.leagueMatches14d >= 1) {
-          return `<div class="cong-strip"><span class="cong-pill">${cong.leagueMatches14d} laga liga / 14 hr</span></div>`;
-        }
         return '';
+      }
+
+      function renderInjuriesListHtml(injuries, emptyText) {
+        if (!Array.isArray(injuries) || injuries.length === 0) {
+          return `<div class="muted-xs" style="margin-top:2px;">${escapeHtml(emptyText)}</div>`;
+        }
+        return injuries.map(i => {
+          const sev = String(i.severity || 'OTHER').toUpperCase();
+          const cls = sev === 'DOUBTFUL' ? 'doubt' : (sev === 'OUT' ? '' : 'other');
+          const detailParts = [i.position, i.reason, i.detail, i.returnDate ? `Est. kembali: ${i.returnDate}` : null].filter(Boolean);
+          return `
+            <div class="inj-card ${cls}">
+              <div class="inj-top">
+                <span>${escapeHtml(i.player || 'Unknown')}</span>
+                <span class="inj-badge ${cls}">${escapeHtml(i.status || sev)}</span>
+              </div>
+              ${detailParts.length ? `<div class="inj-detail">${escapeHtml(detailParts.join(' • '))}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderPlayerRowHtml(p) {
+        const jersey = (p.jersey !== null && p.jersey !== undefined && p.jersey !== '') ? p.jersey : '-';
+        const subTag = p.subbedOut
+          ? '<span class="lu-sub-out">↓</span>'
+          : (p.subbedIn ? '<span class="lu-sub-in">↑</span>' : '');
+        return `
+          <div class="lu-player">
+            <div class="lu-jersey">${escapeHtml(jersey)}</div>
+            <div class="lu-pname">${escapeHtml(p.name || p.shortName || '-')}${subTag}</div>
+            <div class="lu-pos">${escapeHtml(p.position || '-')}</div>
+          </div>
+        `;
+      }
+
+      function renderLineupCardHtml(match, homeShort, awayShort) {
+        const matchId = match.id;
+        const leagueSlug = state.league;
+        const isFt = String(match.status || '').toUpperCase() === 'FINISHED';
+        const lKey = getLineupCacheKey(leagueSlug, matchId);
+        const lu = getCachedLineup(leagueSlug, matchId, isFt);
+        const isLoading = !!state.lineupLoading[lKey];
+        const err = state.lineupError[lKey];
+
+        if (isLoading) {
+          return `
+            <div class="section-card" id="lineupCard">
+              <div class="sec-head">
+                <span class="sec-title">Lineup &amp; Cedera (ESPN)</span>
+                <span class="badge-cache blue">SYNC</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted); text-align:center; padding:12px 0;">Menarik starter XI, cadangan &amp; daftar cedera dari ESPN...</div>
+            </div>
+          `;
+        }
+
+        if (!lu) {
+          return `
+            <div class="section-card" id="lineupCard">
+              <div class="sec-head">
+                <span class="sec-title">Lineup &amp; Cedera</span>
+                <span class="badge-cache blue">ESPN • On-Demand</span>
+              </div>
+              ${err ? `<div class="skip-banner" style="margin:0 0 10px;">${escapeHtml(err)}</div>` : ''}
+              <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
+                Cek <b>Starting XI</b>, formasi, cadangan, &amp; laporan <b>cedera/absen</b> langsung dari ESPN (biasanya resmi ±1 jam sebelum kick-off; laga yang sudah main juga bisa dicek).
+              </p>
+              <button type="button" class="btn btn-blue btn-block" id="btnFetchLineup">👥 Cek Lineup &amp; Cedera (ESPN)</button>
+            </div>
+          `;
+        }
+
+        const badgeLabel = lu.lineupConfirmed ? 'STARTER RESMI' : (lu.injuriesAvailable ? 'CEDERA SAJA' : 'BELUM RILIS');
+        const badgeCls = lu.lineupConfirmed ? 'live' : (lu.injuriesAvailable ? 'warn' : '');
+        const totalInj = (lu.home?.counts?.injuries || 0) + (lu.away?.counts?.injuries || 0);
+        const activeTab = state.lineupTabByMatch[matchId] || 'home';
+
+        let bodyHtml = '';
+        if (!lu.available) {
+          bodyHtml = `
+            <div class="info-note" style="margin-top:0;">
+              ${escapeHtml(lu.note || lu.message || 'ESPN belum menyediakan lineup maupun cedera untuk laga ini.')}
+            </div>
+            ${Array.isArray(lu.candidates) && lu.candidates.length ? `
+              <div class="muted-xs" style="margin-top:6px;">
+                Kandidat terdekat di ESPN: ${lu.candidates.map(c => `${escapeHtml(c.homeTeam)} vs ${escapeHtml(c.awayTeam)}`).join(' · ')}
+              </div>
+            ` : ''}
+          `;
+        } else {
+          const metaItems = [];
+          if (lu.venue) metaItems.push(`🏟 ${escapeHtml(lu.venue)}`);
+          if (lu.referee) metaItems.push(`⚖ ${escapeHtml(lu.referee)}`);
+          if (lu.autoMatched) metaItems.push(`Match: ${escapeHtml(lu.matchConfidence || 'AUTO')}`);
+          if (lu.cached) metaItems.push('CACHE');
+
+          const renderTeamPane = (side, label) => {
+            if (!side) return `<div class="muted-xs">Data tim belum tersedia.</div>`;
+            const xi = Array.isArray(side.startingXI) ? side.startingXI : [];
+            const bench = Array.isArray(side.bench) ? side.bench : [];
+            const squad = Array.isArray(side.squad) ? side.squad : [];
+            const injs = Array.isArray(side.injuries) ? side.injuries : [];
+            return `
+              <div class="lu-subhdr">
+                <span>Cedera / Absen (${injs.length})</span>
+                ${side.formation ? `<span class="badge-cache blue">${escapeHtml(side.formation)}</span>` : ''}
+              </div>
+              ${renderInjuriesListHtml(injs, lu.hasInjuriesData ? `Tidak ada pemain cedera tercatat untuk ${label}.` : 'ESPN tidak menyediakan daftar cedera untuk liga ini.')}
+
+              ${xi.length ? `
+                <div class="lu-subhdr" style="margin-top:10px;">
+                  <span>Starting XI (${xi.length})</span>
+                  <span style="color:var(--accent);">Resmi</span>
+                </div>
+                <div class="lu-list">${xi.map(renderPlayerRowHtml).join('')}</div>
+              ` : `<div class="muted-xs" style="margin-top:8px;">Starter resmi belum dirilis (biasanya H-60 menit sebelum kick-off).</div>`}
+
+              ${bench.length ? `
+                <details class="fold">
+                  <summary>Cadangan / Bench (${bench.length})</summary>
+                  <div class="fold-list" style="padding:8px;">
+                    <div class="lu-list">${bench.map(renderPlayerRowHtml).join('')}</div>
+                  </div>
+                </details>
+              ` : ''}
+
+              ${(!xi.length && squad.length) ? `
+                <details class="fold">
+                  <summary>Skuad Tersedia (${squad.length})</summary>
+                  <div class="fold-list" style="padding:8px;">
+                    <div class="lu-list">${squad.map(renderPlayerRowHtml).join('')}</div>
+                  </div>
+                </details>
+              ` : ''}
+            `;
+          };
+
+          let tabContent = '';
+          if (activeTab === 'away') {
+            tabContent = renderTeamPane(lu.away, awayShort);
+          } else if (activeTab === 'injuries') {
+            tabContent = `
+              <div class="lu-subhdr"><span>${escapeHtml(homeShort)} (${lu.home?.injuries?.length || 0})</span></div>
+              ${renderInjuriesListHtml(lu.home?.injuries, 'Tidak ada cedera tercatat.')}
+              <div class="lu-subhdr" style="margin-top:10px;"><span>${escapeHtml(awayShort)} (${lu.away?.injuries?.length || 0})</span></div>
+              ${renderInjuriesListHtml(lu.away?.injuries, 'Tidak ada cedera tercatat.')}
+            `;
+          } else {
+            tabContent = renderTeamPane(lu.home, homeShort);
+          }
+
+          bodyHtml = `
+            ${metaItems.length ? `<div class="lu-meta-bar">${metaItems.map(m => `<span>${m}</span>`).join('<span>•</span>')}</div>` : ''}
+            <div class="lu-tabs">
+              <button type="button" class="lu-tab ${activeTab === 'home' ? 'active' : ''}" data-lu-tab="home">${escapeHtml(homeShort)}${lu.home?.formation ? ` (${escapeHtml(lu.home.formation)})` : ''}</button>
+              <button type="button" class="lu-tab ${activeTab === 'away' ? 'active' : ''}" data-lu-tab="away">${escapeHtml(awayShort)}${lu.away?.formation ? ` (${escapeHtml(lu.away.formation)})` : ''}</button>
+              <button type="button" class="lu-tab ${activeTab === 'injuries' ? 'active' : ''}" data-lu-tab="injuries">Cedera (${totalInj})</button>
+            </div>
+            ${tabContent}
+            ${lu.note ? `<div class="muted-xs" style="margin-top:8px;">${escapeHtml(lu.note)}</div>` : ''}
+          `;
+        }
+
+        return `
+          <div class="section-card" id="lineupCard">
+            <div class="sec-head">
+              <span class="sec-title">Lineup &amp; Cedera (ESPN)</span>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <span class="badge-cache ${badgeCls}">${escapeHtml(badgeLabel)}</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshLineup" title="Muat ulang lineup">↻</button>
+              </div>
+            </div>
+            ${err ? `<div class="skip-banner" style="margin:0 0 8px;">${escapeHtml(err)}</div>` : ''}
+            ${bodyHtml}
+          </div>
+        `;
       }
 
       function buildCompactAiPayload(match, ctx, hRow, aRow) {
@@ -2147,7 +2667,7 @@
             out.recentTrendSummary = sideCtx.recentTrendSummary || null;
             out.restDays = sideCtx.restDays ?? null;
             out.leagueRestDays = sideCtx.leagueRestDays ?? null;
-            out.fatigueSignals = analyzeScheduleCongestion(sideCtx, match.utcDate);
+            out.congestion = sideCtx.congestion || null;
             out.recentMatches = Array.isArray(sideCtx.recentMatches) ? sideCtx.recentMatches.slice(0, 5) : [];
           }
           return out;
@@ -2187,6 +2707,8 @@
         const as = calcStats(aRow);
         const manual = getManual(match.id);
         const bookOddsMap = getBookmakerOddsMap(match.id);
+        const isFt = String(match.status || '').toUpperCase() === 'FINISHED';
+        const lu = getCachedLineup(state.league, match.id, isFt);
         const lines = [];
 
         lines.push(`Analisa pertandingan sepak bola berbasis data (PitchLens v3.2):`);
@@ -2199,6 +2721,29 @@
           lines.push(`KLASEMEN LIGA RESMI:`);
           lines.push(`• ${home}: #${hs.pos} | ${hs.pts}p (${hs.played} main, ${hs.wdl}) | Gol ${hs.gf}:${hs.ga} | PPG ${hs.ppg.toFixed(2)}`);
           lines.push(`• ${away}: #${as.pos} | ${as.pts}p (${as.played} main, ${as.wdl}) | Gol ${as.gf}:${as.ga} | PPG ${as.ppg.toFixed(2)}`);
+          lines.push('');
+        }
+
+        if (lu && lu.available) {
+          lines.push(`LINEUP & CEDERA (ESPN${lu.lineupConfirmed ? ' — STARTER RESMI' : ' — PRA-LAGA'}):`);
+          if (lu.home?.formation || lu.away?.formation) {
+            lines.push(`• Formasi: ${home} (${lu.home?.formation || '-'}) | ${away} (${lu.away?.formation || '-'})`);
+          }
+          if (lu.lineupConfirmed) {
+            const hXi = (lu.home?.startingXI || []).map(p => p.shortName || p.name).join(', ');
+            const aXi = (lu.away?.startingXI || []).map(p => p.shortName || p.name).join(', ');
+            if (hXi) lines.push(`• Starter ${home}: ${hXi}`);
+            if (aXi) lines.push(`• Starter ${away}: ${aXi}`);
+          }
+          if (lu.injuriesAvailable) {
+            const fmtInj = (side) => {
+              const arr = Array.isArray(side?.injuries) ? side.injuries : [];
+              if (!arr.length) return 'tidak ada cedera tercatat';
+              return arr.map(i => `${i.player} (${i.status || i.severity}${i.reason ? ', ' + i.reason : ''})`).join('; ');
+            };
+            lines.push(`• Absen ${home}: ${fmtInj(lu.home)}`);
+            lines.push(`• Absen ${away}: ${fmtInj(lu.away)}`);
+          }
           lines.push('');
         }
 
@@ -2270,7 +2815,7 @@
         lines.push('Tolong analisa jujur & terstruktur (jangan mengarang angka di luar data):');
         lines.push('1. Gambaran taktis & tren terbaru (patuhi urutan form terbaru→lama)');
         lines.push('2. Benturan pertahanan liga vs H2H');
-        lines.push('3. Risiko utama, jadwal padat/rotasi, cedera, red flag & potensi Push');
+        lines.push('3. Risiko utama, jadwal padat/rotasi, cedera/lineup, red flag & potensi Push');
         lines.push('4. Evaluasi Value Edge (jangan rekomendasikan pasar EV negatif)');
         lines.push('5. 1–2 opsi paling masuk akal beserta skenario kejutan.');
         return lines.join('\n');
@@ -2338,14 +2883,14 @@
 
       async function openMatchModal(match) {
         state.selectedMatch = match;
-        elMatchModal.classList.add('open');
+        openModal(elMatchModal, 'match');
         getCachedCtx(state.league, match.id);
-        renderMatchModal(match, !state.standingsMap[state.league]);
+        renderMatchModal(match, !state.standingsMap[state.league], false);
 
         if (!state.standingsMap[state.league]) {
           try { await getStandings(state.league, false); } catch {}
           if (state.selectedMatch && state.selectedMatch.id === match.id) {
-            renderMatchModal(match, false);
+            renderMatchModal(match, false, true);
             if (state.tab === 'fixtures') renderFixtures();
           }
         }
@@ -2354,7 +2899,7 @@
       async function runWorkersAi(match, hRow, aRow, ctx) {
         const matchId = match.id;
         state.aiLoading[matchId] = true;
-        renderMatchModal(match, false);
+        renderMatchModal(match, false, true);
 
         try {
           const payload = buildCompactAiPayload(match, ctx, hRow, aRow);
@@ -2372,11 +2917,12 @@
           };
         } finally {
           state.aiLoading[matchId] = false;
-          if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false);
+          if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false, true);
         }
       }
 
-      function renderMatchModal(match, loadingStd) {
+      function renderMatchModal(match, loadingStd, preserveScroll = false) {
+        const prevScroll = preserveScroll ? elMatchModalBody.scrollTop : 0;
         const matchId = match.id;
         const leagueSlug = state.league;
         const lgInfo = getLeagueInfo(leagueSlug);
@@ -2434,7 +2980,7 @@
           ctxSectionHtml = `
             <div class="section-card" style="text-align:center; padding:22px 14px;">
               <div class="sec-title" style="margin-bottom:6px;">Menarik data mendalam...</div>
-              <div style="font-size:12px; color:var(--muted);">${lgInfo.provider === 'espn' ? 'Menarik klasemen, odds indikatif &amp; Poisson dari ESPN.' : 'Memfilter laga khusus liga (bebas piala), PPG resmi, H2H, &amp; matriks Poisson.'}</div>
+              <div style="font-size:12px; color:var(--muted);">${lgInfo.provider === 'espn' ? 'Menarik klasemen, odds indikatif &amp; Poisson dari ESPN.' : 'Memfilter laga khusus liga (bebas piala), PPG resmi, congestion 14 hr, H2H, &amp; matriks Poisson.'}</div>
             </div>
           `;
         } else if (!ctx) {
@@ -2465,11 +3011,11 @@
           const isAwayNewestFirst = ctx.away?.formOrder === 'NEWEST_FIRST';
           const hCong = analyzeScheduleCongestion(ctx.home, match.utcDate);
           const aCong = analyzeScheduleCongestion(ctx.away, match.utcDate);
-          const showCongBanner = (hCong && hCong.level !== 'ok') || (aCong && aCong.level !== 'ok');
+          const showCongBanner = (hCong && !hCong.unavailable && hCong.level !== 'ok') || (aCong && !aCong.unavailable && aCong.level !== 'ok');
           const congBannerHigh = (hCong?.level === 'high') || (aCong?.level === 'high');
           const congWarnTeams = [];
-          if (hCong && hCong.level !== 'ok') congWarnTeams.push(`${homeShort} (${hCong.badges.map(b => b.text).join(', ')})`);
-          if (aCong && aCong.level !== 'ok') congWarnTeams.push(`${awayShort} (${aCong.badges.map(b => b.text).join(', ')})`);
+          if (hCong && !hCong.unavailable && hCong.level !== 'ok') congWarnTeams.push(`${homeShort} (${hCong.badges.map(b => b.text).join(', ')})`);
+          if (aCong && !aCong.unavailable && aCong.level !== 'ok') congWarnTeams.push(`${awayShort} (${aCong.badges.map(b => b.text).join(', ')})`);
 
           const evOptions = getEvMarketOptions(ctx, homeShort, awayShort);
           const currentBookVal = evSt.bookOddsByMarket?.[evSt.marketKey] ?? '';
@@ -2518,7 +3064,10 @@
 
                 ${flags.length ? `
                   <div class="flag-list">
-                    ${flags.map(f => `<span class="flag-chip ${f === 'LOW_SAMPLE' || f === 'UNFILTERED_COMPETITIONS' ? 'bad' : ''}">⚠ ${escapeHtml(FLAG_LABELS[f] || f)}</span>`).join('')}
+                    ${flags.map(f => {
+                      const isBad = f === 'LOW_SAMPLE' || f === 'UNFILTERED_COMPETITIONS' || f === 'CONGESTION_HIGH' || f === 'RECENT_NON_LEAGUE_FATIGUE';
+                      return `<span class="flag-chip ${isBad ? 'bad' : ''}">⚠ ${escapeHtml(FLAG_LABELS[f] || f)}</span>`;
+                    }).join('')}
                   </div>
                 ` : `<div style="font-size:11px; color:var(--accent);">✓ Tidak ada red flag utama terdeteksi.</div>`}
 
@@ -2569,10 +3118,12 @@
 
               ${showCongBanner ? `
                 <div class="cong-banner ${congBannerHigh ? 'high' : ''}">
-                  <b>${congBannerHigh ? '⚠ Peringatan Kelelahan / Rawan Rotasi:' : 'ℹ Pantau Beban Jadwal:'}</b>
-                  ${escapeHtml(congWarnTeams.join(' • '))}. Disarankan cek lineup resmi ±1 jam sebelum kick-off.
+                  <div><b>${congBannerHigh ? '⚠ Peringatan Kelelahan / Rawan Rotasi:' : 'ℹ Pantau Beban Jadwal:'}</b> ${escapeHtml(congWarnTeams.join(' • '))}. Disarankan cek lineup resmi ±1 jam sebelum kick-off.</div>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btnJumpLineup" style="margin-top:7px;">👥 Cek Lineup &amp; Cedera</button>
                 </div>
               ` : ''}
+
+              ${(hCong?.unavailable && aCong?.unavailable) ? `<div class="muted-xs" style="margin-top:8px;">Info beban jadwal lintas kompetisi (14 hari &amp; laga berikutnya) belum tersedia dari feed ringkas ESPN.</div>` : ''}
 
               ${hasSplitData ? `
                 <div class="cmp-grid" style="margin:10px 0 0;">
@@ -2834,6 +3385,7 @@
           </div>
 
           ${cmpHtml}
+          ${renderLineupCardHtml(match, homeShort, awayShort)}
           ${ctxSectionHtml}
           ${aiHtml}
 
@@ -2856,9 +3408,46 @@
               <textarea class="prompt-box hidden" id="promptPreview" readonly>${escapeHtml(promptText)}</textarea>
             </div>
           </details>
+
+          <button type="button" class="btn btn-secondary btn-block" id="btnBottomBackMatch" style="margin-top:14px;">← Kembali ke Jadwal</button>
         `;
 
-        // Bind events safely
+        if (preserveScroll) {
+          elMatchModalBody.scrollTop = prevScroll;
+        } else {
+          elMatchModalBody.scrollTop = 0;
+        }
+
+        // Bind Lineup events
+        const btnFetchLineup = document.getElementById('btnFetchLineup');
+        if (btnFetchLineup) btnFetchLineup.addEventListener('click', () => loadLineup(match, false));
+
+        const btnRefreshLineup = document.getElementById('btnRefreshLineup');
+        if (btnRefreshLineup) btnRefreshLineup.addEventListener('click', () => loadLineup(match, true));
+
+        elMatchModalBody.querySelectorAll('[data-lu-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.lineupTabByMatch[matchId] = btn.dataset.luTab;
+            renderMatchModal(match, false, true);
+          });
+        });
+
+        const btnJumpLineup = document.getElementById('btnJumpLineup');
+        if (btnJumpLineup) {
+          btnJumpLineup.addEventListener('click', () => {
+            const card = document.getElementById('lineupCard');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const isFt = String(match.status || '').toUpperCase() === 'FINISHED';
+            if (!getCachedLineup(leagueSlug, matchId, isFt) && !state.lineupLoading[getLineupCacheKey(leagueSlug, matchId)]) {
+              loadLineup(match, false);
+            }
+          });
+        }
+
+        const btnBottomBackMatch = document.getElementById('btnBottomBackMatch');
+        if (btnBottomBackMatch) btnBottomBackMatch.addEventListener('click', () => closeModal(elMatchModal));
+
+        // Bind Match Context events
         const btnFetchCtx = document.getElementById('btnFetchCtx');
         if (btnFetchCtx) btnFetchCtx.addEventListener('click', () => loadMatchContext(match, false));
 
@@ -2992,26 +3581,32 @@
         showToast('Memuat ulang data terbaru...');
       });
 
-      document.getElementById('btnCloseMatch').addEventListener('click', () => elMatchModal.classList.remove('open'));
+      // Match Modal close buttons
+      document.getElementById('btnBackMatch').addEventListener('click', () => closeModal(elMatchModal));
+      document.getElementById('btnCloseMatchX').addEventListener('click', () => closeModal(elMatchModal));
       elMatchModal.addEventListener('click', e => {
-        if (e.target === elMatchModal) elMatchModal.classList.remove('open');
+        if (e.target === elMatchModal) closeModal(elMatchModal);
       });
 
-      document.getElementById('btnTutorial').addEventListener('click', () => elTutorialModal.classList.add('open'));
-      document.getElementById('btnCloseTutorial').addEventListener('click', closeTutorial);
-      document.getElementById('btnGotTutorial').addEventListener('click', closeTutorial);
+      // Tutorial Modal buttons
+      document.getElementById('btnTutorial').addEventListener('click', () => openModal(elTutorialModal, 'tutorial'));
+      document.getElementById('btnBackTutorial').addEventListener('click', () => closeModal(elTutorialModal));
+      document.getElementById('btnCloseTutorialX').addEventListener('click', () => closeModal(elTutorialModal));
+      document.getElementById('btnGotTutorial').addEventListener('click', () => closeModal(elTutorialModal));
       elTutorialModal.addEventListener('click', e => {
-        if (e.target === elTutorialModal) closeTutorial();
+        if (e.target === elTutorialModal) closeModal(elTutorialModal);
       });
 
+      // Settings Modal buttons
       document.getElementById('btnSettings').addEventListener('click', () => {
         elApiInput.value = state.apiBase;
         elHealthBox.classList.add('hidden');
-        elSettingsModal.classList.add('open');
+        openModal(elSettingsModal, 'settings');
       });
-      document.getElementById('btnCloseSettings').addEventListener('click', () => elSettingsModal.classList.remove('open'));
+      document.getElementById('btnBackSettings').addEventListener('click', () => closeModal(elSettingsModal));
+      document.getElementById('btnCloseSettingsX').addEventListener('click', () => closeModal(elSettingsModal));
       elSettingsModal.addEventListener('click', e => {
-        if (e.target === elSettingsModal) elSettingsModal.classList.remove('open');
+        if (e.target === elSettingsModal) closeModal(elSettingsModal);
       });
 
       document.getElementById('btnSaveApi').addEventListener('click', () => {
@@ -3023,7 +3618,7 @@
         state.apiBase = val;
         try { localStorage.setItem(STORAGE_API_KEY, val); } catch {}
         clearAllCache();
-        elSettingsModal.classList.remove('open');
+        closeModal(elSettingsModal);
         showToast('URL backend disimpan');
         if (state.tab === 'fixtures') loadFixtures(true);
         else loadStandings(true);
@@ -3031,7 +3626,7 @@
 
       document.getElementById('btnClearCache').addEventListener('click', () => {
         clearAllCache();
-        showToast('Cache jadwal, klasemen & context dibersihkan');
+        showToast('Cache jadwal, klasemen, context & lineup dibersihkan');
       });
 
       document.getElementById('btnCheckHealth').addEventListener('click', async () => {
@@ -3044,6 +3639,7 @@
             <b>Status Backend:</b> ${escapeHtml(h.status)} ${h.version ? `(${escapeHtml(h.version)})` : ''}<br/>
             <div class="health-pill-row">
               <span class="badge-cache ${h.workersAiBound ? 'live' : 'err'}">Workers AI: ${h.workersAiBound ? 'AKTIF' : 'OFF'}</span>
+              <span class="badge-cache ${h.lineupEndpoint ? 'live' : 'warn'}">Lineup API: ${h.lineupEndpoint ? 'AKTIF' : 'OFF'}</span>
               <span class="badge-cache ${h.d1Bound ? 'live' : ''}">D1 DB: ${h.d1Bound ? 'AKTIF' : 'BELUM BIND'}</span>
               <span class="badge-cache blue">ESPN Liga: ${espnCnt}</span>
             </div>
@@ -3060,7 +3656,7 @@
       loadFixtures(false);
       try {
         if (!localStorage.getItem(STORAGE_TUT_KEY)) {
-          elTutorialModal.classList.add('open');
+          openModal(elTutorialModal, 'tutorial');
         }
       } catch {}
     })();
