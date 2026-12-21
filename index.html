@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0f17" />
-  <title>PitchLens v3 — Auto Analytics</title>
+  <title>PitchLens v3.1 — Auto Analytics</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -116,6 +116,17 @@
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill.espn-pill:not(.active)::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--blue);
+      opacity: 0.85;
     }
     .pill.active {
       background: var(--accent);
@@ -209,6 +220,16 @@
       color: var(--accent);
       background: var(--accent-soft);
       border-color: rgba(34, 197, 94, 0.3);
+    }
+    .badge-cache.blue {
+      color: var(--blue);
+      background: var(--blue-soft);
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+    .badge-cache.warn {
+      color: #fcd34d;
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.35);
     }
     .badge-cache.err {
       color: #fca5a5;
@@ -356,6 +377,14 @@
       padding: 1px 6px;
       border-radius: 999px;
     }
+    .mc-odds-dot {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #fcd34d;
+      background: var(--amber-soft);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
 
     /* Standings Table */
     .table-card {
@@ -384,7 +413,7 @@
       text-align: left;
       padding-left: 8px;
       white-space: normal;
-      min-width: 145px;
+      min-width: 140px;
     }
     tr:last-child td { border-bottom: none; }
     tr.pos-top td:first-child { border-left: 3px solid var(--blue); }
@@ -392,6 +421,7 @@
     .st-team-cell { display: flex; align-items: center; gap: 7px; font-weight: 600; }
     .st-team-cell img { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
     .pts-cell { font-weight: 800; color: var(--accent); }
+    .ppg-cell { color: var(--blue); font-weight: 600; font-size: 11px; }
 
     .info-note {
       margin-top: 10px;
@@ -492,6 +522,7 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 9px;
+      flex-wrap: wrap;
     }
     .sec-title {
       font-size: 11.5px;
@@ -518,7 +549,7 @@
     }
     .cmp-row {
       display: grid;
-      grid-template-columns: 1fr 1.25fr 1fr;
+      grid-template-columns: 1fr 1.3fr 1fr;
       align-items: center;
       padding: 8px 10px;
       border-bottom: 1px solid rgba(37, 48, 70, 0.7);
@@ -537,22 +568,33 @@
     .cmp-lbl { color: var(--muted); font-size: 11px; }
     .cmp-val { font-weight: 700; }
     .cmp-val.win { color: var(--accent); }
+    .cmp-val.tight { color: var(--blue); }
 
     /* Form Badges */
     .form-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .form-box {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
     .form-line {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--surface-2);
-      border-radius: 10px;
-      padding: 8px 10px;
     }
     .form-team-meta { min-width: 0; }
     .form-team-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .form-rest { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
     .form-rest.warn { color: #fbbf24; font-weight: 700; }
+    .form-trend {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+      line-height: 1.35;
+    }
     .wdl-strip { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
     .wdl {
       width: 21px;
@@ -564,9 +606,27 @@
       align-items: center;
       justify-content: center;
     }
+    .wdl.latest { box-shadow: 0 0 0 1.5px #f8fafc; }
     .wdl.W { background: rgba(34, 197, 94, 0.22); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.45); }
     .wdl.D { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
     .wdl.L { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    /* Defense badge */
+    .def-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .def-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
 
     /* Model Summary & Red Flags */
     .lambda-row {
@@ -635,7 +695,7 @@
     }
     .odds-lbl { font-size: 10px; color: var(--muted); font-weight: 600; }
     .odds-val { font-size: 14px; font-weight: 800; color: var(--text); margin-top: 1px; }
-    .odds-prob { font-size: 9.5px; color: var(--dim); }
+    .odds-prob { font-size: 9.5px; color: var(--dim); margin-top: 1px; }
 
     .score-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .score-chip {
@@ -648,7 +708,27 @@
     }
     .score-chip span { color: var(--blue); font-weight: 600; margin-left: 4px; font-size: 10.5px; }
 
-    /* EV Calculator */
+    /* Indicative Odds Quick Chips */
+    .quick-odds-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .q-odd-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .q-odd-btn span { color: var(--amber); margin-left: 4px; }
+    .q-odd-btn:active { border-color: var(--amber); }
+
+    /* EV Calculator & Multi-Market Value Edge Table */
     .ev-result {
       margin-top: 10px;
       border-radius: 11px;
@@ -665,7 +745,7 @@
       font-weight: 800;
       padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(0,0,0,0.3);
+      background: rgba(0, 0, 0, 0.3);
       letter-spacing: 0.4px;
     }
     .ev-result.value .ev-badge { color: #86efac; }
@@ -679,11 +759,55 @@
       font-size: 11px;
       color: var(--muted);
       text-align: center;
-      border-top: 1px dashed rgba(255,255,255,0.12);
+      border-top: 1px dashed rgba(255, 255, 255, 0.12);
       padding-top: 7px;
       margin-top: 6px;
     }
     .ev-stats b { display: block; color: var(--text); font-size: 12px; }
+
+    .ve-wrap {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+    .ve-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(11, 15, 23, 0.45);
+      border-bottom: 1px solid var(--border);
+    }
+    .ve-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto 22px;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      font-size: 11px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .ve-row:last-child { border-bottom: none; }
+    .ve-mkt { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ve-odds { color: var(--muted); font-size: 10.5px; }
+    .ve-ev { font-weight: 800; padding: 1px 6px; border-radius: 999px; font-size: 10px; }
+    .ve-ev.pos { color: #86efac; background: var(--accent-soft); }
+    .ve-ev.neg { color: #fca5a5; background: var(--red-soft); }
+    .ve-del {
+      background: transparent;
+      border: none;
+      color: var(--dim);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+    .ve-del:hover { color: #fca5a5; }
 
     /* H2H & Recent Match Rows */
     .h2h-stats {
@@ -729,7 +853,7 @@
       align-items: center;
       gap: 6px;
       padding: 5px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 11px;
     }
     .rm-row:last-child { border-bottom: none; }
@@ -814,7 +938,7 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .health-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .muted-xs { font-size: 10.5px; color: var(--dim); margin-top: 6px; }
+    .muted-xs { font-size: 10.5px; color: var(--dim); margin-top: 6px; line-height: 1.35; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -825,7 +949,7 @@
         <div class="brand">
           <div class="brand-dot"></div>
           <h1>PitchLens</h1>
-          <span>V3</span>
+          <span>V3.1</span>
         </div>
         <div class="top-actions">
           <button class="icon-btn" id="btnRefresh" title="Muat ulang dari server">↻ Sync</button>
@@ -875,11 +999,11 @@
     </main>
   </div>
 
-  <!-- Match Detail / PitchLens v3 Sheet -->
+  <!-- Match Detail / PitchLens v3.1 Sheet -->
   <div class="backdrop" id="matchModal">
     <div class="sheet">
       <div class="sheet-head">
-        <h2>Analisa PitchLens v3</h2>
+        <h2>Analisa PitchLens v3.1</h2>
         <button class="icon-btn" id="btnCloseMatch">Tutup</button>
       </div>
       <div class="sheet-body" id="matchModalBody"></div>
@@ -906,13 +1030,13 @@
         <div id="healthStatusBox" class="info-note hidden"></div>
 
         <div class="info-note">
-          Endpoint aktif:<br/>
+          Endpoint aktif (v3.1):<br/>
           • <code>/api/health</code><br/>
           • <code>/api/fixtures?date=YYYY-MM-DD&amp;league=SLUG</code><br/>
           • <code>/api/standings?league=SLUG</code><br/>
-          • <code>/api/match-context?matchId=&amp;homeId=&amp;awayId=&amp;league=</code><br/>
-          • <code>POST /api/analyze</code> (Workers AI gratis)<br/><br/>
-          Catatan kuota: free tier <b>football-data.org</b> = 10 req/menit. Setiap tarik <i>match-context</i> baru memakai 5 req (lalu di-cache 30 menit). Jangan buka 3 laga berbeda berturut-turut dalam &lt; 1 menit.
+          • <code>/api/match-context?matchId=&amp;homeId=&amp;awayId=&amp;league=&amp;date=&amp;kickoffUtc=</code><br/>
+          • <code>POST /api/analyze</code> (Workers AI + Value Edge)<br/><br/>
+          Titik biru pada pill liga menandakan sumber <b>ESPN API</b> (Turki, Belgia, SPL, Liga 1 ID, ISL, IFL). Kuota gratis <b>football-data.org</b> = 10 req/menit (di-cache server + browser 30 menit).
         </div>
       </div>
     </div>
@@ -924,27 +1048,46 @@
     (function () {
       const DEFAULT_API = 'https://gg.arusadi162.workers.dev';
       const STORAGE_API_KEY = 'pitchlens_api_base';
+      const CACHE_VER = 'v31';
       const CTX_TTL_MS = 30 * 60 * 1000; // 30 menit
 
       const LEAGUES = [
-        { slug: 'premier_league', label: 'Premier League', short: 'EPL', hasRel: true },
-        { slug: 'champions_league', label: 'Champions League', short: 'UCL', hasRel: false },
-        { slug: 'la_liga', label: 'La Liga', short: 'La Liga', hasRel: true },
-        { slug: 'serie_a', label: 'Serie A', short: 'Serie A', hasRel: true },
-        { slug: 'bundesliga', label: 'Bundesliga', short: 'Bundesliga', hasRel: true },
-        { slug: 'ligue_1', label: 'Ligue 1', short: 'Ligue 1', hasRel: true },
-        { slug: 'eredivisie', label: 'Eredivisie', short: 'Eredivisie', hasRel: true },
-        { slug: 'primeira_liga', label: 'Primeira Liga', short: 'Portugal', hasRel: true },
-        { slug: 'championship', label: 'Championship', short: 'ELC', hasRel: true },
-        { slug: 'brasileirao', label: 'Brasileirão', short: 'Brazil', hasRel: true },
-        { slug: 'world_cup', label: 'World Cup', short: 'WC', hasRel: false },
-        { slug: 'euro', label: 'European Championship', short: 'Euro', hasRel: false }
+        { slug: 'premier_league', label: 'Premier League', short: 'EPL', hasRel: true, provider: 'fd' },
+        { slug: 'champions_league', label: 'Champions League', short: 'UCL', hasRel: false, provider: 'fd' },
+        { slug: 'la_liga', label: 'La Liga', short: 'La Liga', hasRel: true, provider: 'fd' },
+        { slug: 'serie_a', label: 'Serie A', short: 'Serie A', hasRel: true, provider: 'fd' },
+        { slug: 'bundesliga', label: 'Bundesliga', short: 'Bundesliga', hasRel: true, provider: 'fd' },
+        { slug: 'ligue_1', label: 'Ligue 1', short: 'Ligue 1', hasRel: true, provider: 'fd' },
+        { slug: 'eredivisie', label: 'Eredivisie', short: 'Eredivisie', hasRel: true, provider: 'fd' },
+        { slug: 'primeira_liga', label: 'Primeira Liga', short: 'Portugal', hasRel: true, provider: 'fd' },
+        { slug: 'turkish_super_lig', label: 'Süper Lig (Turki)', short: 'Turki', hasRel: true, provider: 'espn' },
+        { slug: 'belgian_pro_league', label: 'Pro League (Belgia)', short: 'Belgia', hasRel: true, provider: 'espn' },
+        { slug: 'saudi_pro_league', label: 'Saudi Pro League (SPL)', short: 'SPL', hasRel: true, provider: 'espn' },
+        { slug: 'championship', label: 'Championship', short: 'ELC', hasRel: true, provider: 'fd' },
+        { slug: 'brasileirao', label: 'Brasileirão', short: 'Brazil', hasRel: true, provider: 'fd' },
+        { slug: 'world_cup', label: 'World Cup', short: 'WC', hasRel: false, provider: 'fd' },
+        { slug: 'euro', label: 'European Championship', short: 'Euro', hasRel: false, provider: 'fd' },
+        { slug: 'bri_liga_1', label: 'BRI Liga 1 (Indonesia)', short: 'Liga 1 ID', hasRel: true, provider: 'espn' },
+        { slug: 'indian_super_league', label: 'Indian Super League', short: 'ISL', hasRel: false, provider: 'espn' },
+        { slug: 'indian_football_league', label: 'Indian Football League', short: 'IFL', hasRel: false, provider: 'espn' }
       ];
 
       const FLAG_LABELS = {
         LOW_SAMPLE: 'Sampel < 5 laga',
         REST_UNDER_3D: 'Istirahat < 3 hari',
-        H2H_UNAVAILABLE: 'H2H tidak tersedia'
+        H2H_UNAVAILABLE: 'H2H tidak tersedia',
+        NO_HOME_AWAY_SPLIT: 'Tanpa split H/A',
+        UNFILTERED_COMPETITIONS: 'Kompetisi belum terfilter'
+      };
+
+      const SPLIT_SCOPE_LABELS = {
+        LEAGUE_CURRENT_SEASON: 'Liga Musim Ini',
+        LEAGUE_MULTI_SEASON: 'Liga (Multi-Musim)',
+        LEAGUE_ALL_SEASONS: 'Liga (Semua Musim)',
+        LEAGUE_NO_SEASON_META: 'Liga (Tanpa Meta Musim)',
+        CURRENT_SEASON_ALL_COMPS: 'Semua Kompetisi',
+        ALL_COMPETITIONS: 'Semua Kompetisi',
+        UNAVAILABLE_ESPN: 'ESPN (Tanpa Split H/A)'
       };
 
       function getJakartaToday() {
@@ -999,7 +1142,7 @@
           timeZone: 'Asia/Jakarta',
           hour: '2-digit',
           minute: '2-digit',
-          hour12: false
+          hourCycle: 'h23'
         }).format(dt).replace('.', ':');
         return `${hhmm} WIB`;
       }
@@ -1041,6 +1184,14 @@
         }
       }
 
+      function getLeagueInfo(slug) {
+        return LEAGUES.find(l => l.slug === slug) || { slug, label: slug, short: slug, hasRel: false, provider: 'fd' };
+      }
+
+      function getCtxCacheKey(leagueSlug, matchId) {
+        return `pl_ctx_${CACHE_VER}_${leagueSlug}_${matchId}`;
+      }
+
       function cacheGet(key, maxAgeMs) {
         try {
           const raw = localStorage.getItem(key);
@@ -1052,11 +1203,13 @@
           return null;
         }
       }
+
       function cacheSet(key, data) {
         try {
           localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
         } catch {}
       }
+
       function clearAllCache() {
         try {
           Object.keys(localStorage)
@@ -1069,19 +1222,27 @@
 
       function parseDecimal(val) {
         const cleaned = String(val ?? '').trim().replace(',', '.');
+        if (!cleaned) return NaN;
         const num = parseFloat(cleaned);
         return Number.isFinite(num) ? num : NaN;
       }
 
       function fmtProbPct(fair) {
-        if (!fair || fair <= 0) return '-';
-        return `${((1 / fair) * 100).toFixed(1)}%`;
+        if (fair === null || fair === undefined || fair === '' || !Number.isFinite(Number(fair)) || Number(fair) <= 0) return '-';
+        return `${((1 / Number(fair)) * 100).toFixed(1)}%`;
+      }
+
+      function fmtProbCell(exactProb, fair) {
+        if (exactProb !== null && exactProb !== undefined && exactProb !== '' && Number.isFinite(Number(exactProb)) && Number(exactProb) > 0) {
+          return `${(Number(exactProb) * 100).toFixed(1)}%`;
+        }
+        return fmtProbPct(fair);
       }
 
       function fmtOdds(val) {
-        return (val !== null && val !== undefined && Number.isFinite(Number(val)))
-          ? Number(val).toFixed(2)
-          : '-';
+        if (val === null || val === undefined || val === '') return '-';
+        const n = Number(val);
+        return Number.isFinite(n) ? n.toFixed(2) : '-';
       }
 
       const todayWIB = getJakartaToday();
@@ -1110,11 +1271,24 @@
         }
         return state.manualByMatch[matchId];
       }
+
       function getEvState(matchId) {
         if (!state.evByMatch[matchId]) {
-          state.evByMatch[matchId] = { marketKey: '1x2_h', bookOdds: '' };
+          state.evByMatch[matchId] = { marketKey: 'home', bookOddsByMarket: {} };
         }
         return state.evByMatch[matchId];
+      }
+
+      function getBookmakerOddsMap(matchId) {
+        const evSt = getEvState(matchId);
+        const out = {};
+        Object.entries(evSt.bookOddsByMarket || {}).forEach(([k, v]) => {
+          const n = parseDecimal(v);
+          if (Number.isFinite(n) && n > 1.01) {
+            out[k] = Number(n.toFixed(3));
+          }
+        });
+        return out;
       }
 
       // DOM Elements
@@ -1162,7 +1336,7 @@
 
       function renderLeaguePills() {
         elLeaguePills.innerHTML = LEAGUES.map(lg => `
-          <button class="pill ${lg.slug === state.league ? 'active' : ''}" data-slug="${lg.slug}">
+          <button class="pill ${lg.provider === 'espn' ? 'espn-pill' : ''} ${lg.slug === state.league ? 'active' : ''}" data-slug="${lg.slug}" title="${escapeHtml(lg.label)}">
             ${escapeHtml(lg.short)}
           </button>
         `).join('');
@@ -1186,7 +1360,7 @@
       }
 
       async function getStandings(leagueSlug, force = false) {
-        const key = `pl_std_${leagueSlug}`;
+        const key = `pl_std_${CACHE_VER}_${leagueSlug}`;
         const ttl = 10 * 60 * 1000;
         if (!force) {
           const cached = cacheGet(key, ttl);
@@ -1201,11 +1375,12 @@
         return { data, fromCache: false };
       }
 
-      function getCachedCtx(matchId) {
-        if (state.ctxMap[matchId]) return state.ctxMap[matchId];
-        const cached = cacheGet(`pl_ctx_${matchId}`, CTX_TTL_MS);
+      function getCachedCtx(leagueSlug, matchId) {
+        const k = getCtxCacheKey(leagueSlug, matchId);
+        if (state.ctxMap[k]) return state.ctxMap[k];
+        const cached = cacheGet(k, CTX_TTL_MS);
         if (cached) {
-          state.ctxMap[matchId] = cached;
+          state.ctxMap[k] = cached;
           return cached;
         }
         return null;
@@ -1213,42 +1388,52 @@
 
       async function loadMatchContext(match, force = false) {
         const matchId = match.id;
-        const hRow = findStandingRow(state.league, match.homeTeam?.name);
-        const aRow = findStandingRow(state.league, match.awayTeam?.name);
+        const leagueSlug = state.league;
+        const hRow = findStandingRow(leagueSlug, match.homeTeam?.name, match.homeTeam?.id);
+        const aRow = findStandingRow(leagueSlug, match.awayTeam?.name, match.awayTeam?.id);
         const homeId = match.homeTeam?.id ?? hRow?.teamId;
         const awayId = match.awayTeam?.id ?? aRow?.teamId;
+        const cKey = getCtxCacheKey(leagueSlug, matchId);
 
-        if (!matchId || !homeId || !awayId) {
-          state.ctxError[matchId] = 'ID tim/laga tidak lengkap untuk memanggil /api/match-context.';
+        if (!matchId || homeId === undefined || homeId === null || awayId === undefined || awayId === null) {
+          state.ctxError[cKey] = 'ID tim/laga tidak lengkap untuk memanggil /api/match-context.';
           if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false);
           return;
         }
 
         if (!force) {
-          const existing = getCachedCtx(matchId);
+          const existing = getCachedCtx(leagueSlug, matchId);
           if (existing) {
-            state.ctxError[matchId] = null;
+            state.ctxError[cKey] = null;
             if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false);
             return;
           }
         }
 
-        state.ctxLoading[matchId] = true;
-        state.ctxError[matchId] = null;
+        state.ctxLoading[cKey] = true;
+        state.ctxError[cKey] = null;
         if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false);
 
         try {
-          const qs = `/api/match-context?matchId=${encodeURIComponent(matchId)}&homeId=${encodeURIComponent(homeId)}&awayId=${encodeURIComponent(awayId)}&league=${encodeURIComponent(state.league)}`;
-          const data = await fetchJson(qs);
-          state.ctxMap[matchId] = data;
-          cacheSet(`pl_ctx_${matchId}`, data);
+          const params = new URLSearchParams({
+            matchId: String(matchId),
+            homeId: String(homeId),
+            awayId: String(awayId),
+            league: leagueSlug,
+            date: state.date
+          });
+          if (match.utcDate) params.set('kickoffUtc', match.utcDate);
+
+          const data = await fetchJson(`/api/match-context?${params.toString()}`);
+          state.ctxMap[cKey] = data;
+          cacheSet(cKey, data);
           if (state.tab === 'fixtures') renderFixtures();
         } catch (err) {
-          state.ctxError[matchId] = err.status === 429
+          state.ctxError[cKey] = err.status === 429
             ? 'Kuota gratis football-data.org (10 req/menit) sedang penuh. Tunggu ±60 detik lalu coba lagi.'
             : err.message;
         } finally {
-          state.ctxLoading[matchId] = false;
+          state.ctxLoading[cKey] = false;
           if (state.selectedMatch && state.selectedMatch.id === matchId) renderMatchModal(match, false);
         }
       }
@@ -1257,7 +1442,7 @@
         const reqId = ++state.reqSeq;
         const leagueSlug = state.league;
         const dateStr = state.date;
-        const key = `pl_fix_${leagueSlug}_${dateStr}`;
+        const key = `pl_fix_${CACHE_VER}_${leagueSlug}_${dateStr}`;
         const ttl = dateStr === todayWIB ? 90 * 1000 : 10 * 60 * 1000;
 
         if (!force) {
@@ -1329,20 +1514,27 @@
         }
       }
 
-      function findStandingRow(leagueSlug, teamName) {
-        const st = state.standingsMap[leagueSlug] || cacheGet(`pl_std_${leagueSlug}`, 10 * 60 * 1000);
-        if (!st || !Array.isArray(st.standings) || !teamName) return null;
+      function findStandingRow(leagueSlug, teamName, teamId = null) {
+        const st = state.standingsMap[leagueSlug] || cacheGet(`pl_std_${CACHE_VER}_${leagueSlug}`, 10 * 60 * 1000);
+        if (!st || !Array.isArray(st.standings)) return null;
+        if (teamId !== null && teamId !== undefined) {
+          const byId = st.standings.find(r => r.teamId !== null && r.teamId !== undefined && String(r.teamId) === String(teamId));
+          if (byId) return byId;
+        }
+        if (!teamName) return null;
         const exact = st.standings.find(r => r.team === teamName);
         if (exact) return exact;
         const target = normName(teamName);
         return st.standings.find(r => normName(r.team) === target) || null;
       }
 
-      function getStatusMeta(status, utcIso) {
+      function getStatusMeta(status, utcIso, statusDetail = null) {
         const s = String(status || '').toUpperCase();
-        if (s === 'IN_PLAY' || s === 'LIVE') return { group: 'live', label: 'LIVE', cls: 'live' };
+        if (s === 'IN_PLAY' || s === 'LIVE') {
+          return { group: 'live', label: statusDetail || 'LIVE', cls: 'live' };
+        }
         if (s === 'PAUSED') return { group: 'live', label: 'HT', cls: 'ht' };
-        if (s === 'FINISHED' || s === 'AWARDED') return { group: 'finished', label: 'FT', cls: 'ft' };
+        if (s === 'FINISHED' || s === 'AWARDED') return { group: 'finished', label: statusDetail || 'FT', cls: 'ft' };
         if (['POSTPONED', 'CANCELLED', 'SUSPENDED'].includes(s)) return { group: 'upcoming', label: s, cls: 'warn' };
         return { group: 'upcoming', label: formatWIB(utcIso), cls: '' };
       }
@@ -1360,29 +1552,32 @@
       function renderFixtures() {
         const data = state.fixtures;
         const matches = (data && Array.isArray(data.matches)) ? data.matches : [];
-        const label = (data && data.leagueLabel) || state.league;
+        const label = (data && data.leagueLabel) || getLeagueInfo(state.league).label;
 
         const filtered = matches.filter(m => {
           if (state.statusFilter === 'all') return true;
-          return getStatusMeta(m.status, m.utcDate).group === state.statusFilter;
+          return getStatusMeta(m.status, m.utcDate, m.statusDetail).group === state.statusFilter;
         });
 
         elFixtureMeta.textContent = `${label} • ${formatIndoDate(state.date)} • ${filtered.length} laga`;
 
         if (filtered.length === 0) {
+          const noteText = matches.length === 0 && data?.note
+            ? data.note
+            : (matches.length === 0
+              ? 'Coba pilih tanggal lain (misalnya Kemarin / Besok) atau pindah liga.'
+              : 'Ubah filter status ke "Semua" untuk melihat jadwal lengkap.');
           elFixturesContainer.innerHTML = `
             <div class="state-box">
               <h3>${matches.length === 0 ? 'Tidak ada jadwal' : 'Tidak ada laga sesuai filter'}</h3>
-              <p>${matches.length === 0
-                ? 'Coba pilih tanggal lain (misalnya Kemarin / Besok) atau pindah liga.'
-                : 'Ubah filter status ke "Semua" untuk melihat jadwal lengkap.'}</p>
+              <p>${escapeHtml(noteText)}</p>
             </div>
           `;
           return;
         }
 
         elFixturesContainer.innerHTML = `<div class="match-list">${filtered.map(m => {
-          const stMeta = getStatusMeta(m.status, m.utcDate);
+          const stMeta = getStatusMeta(m.status, m.utcDate, m.statusDetail);
           const homeName = m.homeTeam?.name || 'Home';
           const awayName = m.awayTeam?.name || 'Away';
           const ftH = m.score?.fullTime?.home;
@@ -1391,14 +1586,14 @@
           const htA = m.score?.halfTime?.away;
           const hasScore = ftH !== null && ftH !== undefined && ftA !== null && ftA !== undefined;
           const hasHT = htH !== null && htH !== undefined && htA !== null && htA !== undefined;
-          const hRow = findStandingRow(state.league, homeName);
-          const aRow = findStandingRow(state.league, awayName);
-          const hasCtx = !!cacheGet(`pl_ctx_${m.id}`, CTX_TTL_MS);
+          const hRow = findStandingRow(state.league, homeName, m.homeTeam?.id);
+          const aRow = findStandingRow(state.league, awayName, m.awayTeam?.id);
+          const hasCtx = !!cacheGet(getCtxCacheKey(state.league, m.id), CTX_TTL_MS);
 
           return `
             <article class="match-card" data-id="${escapeHtml(m.id)}">
               <div class="mc-head">
-                <span>${m.matchday ? `MD ${escapeHtml(m.matchday)}` : escapeHtml(label)}</span>
+                <span>${m.matchday ? `MD ${escapeHtml(m.matchday)}` : escapeHtml(m.venue || label)}</span>
                 <span class="status-pill ${stMeta.cls}">${escapeHtml(stMeta.label)}</span>
               </div>
               <div class="mc-body">
@@ -1419,7 +1614,7 @@
               </div>
               <div class="mc-foot">
                 <span>${escapeHtml(formatWIB(m.utcDate))}</span>
-                <span>${hasCtx ? `<span class="mc-cached-dot">READY</span> ` : ''}Analisa Poisson &amp; EV →</span>
+                <span>${m.odds ? `<span class="mc-odds-dot">ODDS</span> ` : ''}${hasCtx ? `<span class="mc-cached-dot">READY</span> ` : ''}Analisa Poisson &amp; EV →</span>
               </div>
             </article>
           `;
@@ -1435,11 +1630,12 @@
 
       function renderStandings(data) {
         const rows = (data && Array.isArray(data.standings)) ? data.standings : [];
-        const label = (data && data.leagueLabel) || state.league;
-        const lgInfo = LEAGUES.find(l => l.slug === state.league);
-        const showRel = lgInfo ? lgInfo.hasRel : false;
+        const label = (data && data.leagueLabel) || getLeagueInfo(state.league).label;
+        const seasonInfo = data?.seasonDisplay ? ` • ${data.seasonDisplay}` : '';
+        const lgInfo = getLeagueInfo(state.league);
+        const showRel = lgInfo.hasRel;
 
-        elStandingsMeta.textContent = `${label} • ${rows.length} tim`;
+        elStandingsMeta.textContent = `${label}${seasonInfo} • ${rows.length} tim`;
 
         if (rows.length === 0) {
           elStandingsContainer.innerHTML = `<div class="state-box"><h3>Klasemen kosong</h3><p>Data belum tersedia untuk liga ini.</p></div>`;
@@ -1460,6 +1656,7 @@
                     <th>Gol</th>
                     <th>GD</th>
                     <th>Pts</th>
+                    <th>PPG</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1468,13 +1665,16 @@
                     if (r.position <= 4) posCls = 'pos-top';
                     else if (showRel && r.position > totalRows - 3) posCls = 'pos-rel';
                     const gdStr = r.goalDifference > 0 ? `+${r.goalDifference}` : `${r.goalDifference}`;
+                    const ppgVal = (r.ppg !== null && r.ppg !== undefined && Number.isFinite(Number(r.ppg)))
+                      ? Number(r.ppg).toFixed(2)
+                      : (r.playedGames > 0 ? (r.points / r.playedGames).toFixed(2) : '-');
                     return `
                       <tr class="${posCls}">
                         <td>${r.position}</td>
                         <td class="col-team">
                           <div class="st-team-cell">
                             ${r.crest ? `<img src="${escapeHtml(r.crest)}" alt="" loading="lazy" onerror="this.style.display='none'" />` : ''}
-                            <span>${escapeHtml(shortTeam(r.team))}</span>
+                            <span>${escapeHtml(shortTeam(r.team))}${r.divisorMismatch ? ' *' : ''}</span>
                           </div>
                         </td>
                         <td>${r.playedGames}</td>
@@ -1482,6 +1682,7 @@
                         <td>${r.goalsFor}:${r.goalsAgainst}</td>
                         <td>${gdStr}</td>
                         <td class="pts-cell">${r.points}</td>
+                        <td class="ppg-cell">${ppgVal}</td>
                       </tr>
                     `;
                   }).join('')}
@@ -1490,7 +1691,7 @@
             </div>
           </div>
           <div class="info-note">
-            Untuk melihat <b>Form 5/10 laga</b>, <b>Split Kandang/Tandang</b>, <b>H2H</b>, dan <b>Fair Odds Poisson</b>, buka tab <b>Jadwal</b> → ketuk laga → tekan <b>Tarik Analisa Mendalam</b>.
+            Untuk melihat <b>Form &amp; Tren Terbaru</b>, <b>Split Kandang/Tandang khusus liga</b>, <b>Pertahanan Liga vs H2H</b>, dan <b>Value Edge (%)</b>, buka tab <b>Jadwal</b> → ketuk laga → tekan <b>Tarik Analisa Mendalam</b>.
           </div>
         `;
       }
@@ -1504,11 +1705,14 @@
         const gf = Number(row.goalsFor) || 0;
         const ga = Number(row.goalsAgainst) || 0;
         const pts = Number(row.points) || 0;
+        const ppgApi = (row.ppg !== null && row.ppg !== undefined && Number.isFinite(Number(row.ppg)) && p > 0)
+          ? Number(row.ppg)
+          : (p > 0 ? pts / p : 0);
         return {
           pos: row.position, played: p, wdl: `${w}-${d}-${l}`,
           gf, ga, gd: row.goalDifference > 0 ? `+${row.goalDifference}` : `${row.goalDifference}`,
           pts,
-          ppg: p > 0 ? pts / p : 0,
+          ppg: ppgApi,
           gfpg: p > 0 ? gf / p : 0,
           gapg: p > 0 ? ga / p : 0,
           winPct: p > 0 ? Math.round((w / p) * 100) : 0
@@ -1517,33 +1721,36 @@
 
       function getEvMarketOptions(ctx, homeShort, awayShort) {
         const fo = ctx?.model?.fairOdds;
+        const ip = ctx?.model?.impliedProbs;
         if (!fo) return [];
         const items = [
-          { key: '1x2_h', label: `1X2: ${homeShort} Menang`, fair: fo.oneXTwo?.home },
-          { key: '1x2_d', label: '1X2: Seri (Draw)', fair: fo.oneXTwo?.draw },
-          { key: '1x2_a', label: `1X2: ${awayShort} Menang`, fair: fo.oneXTwo?.away },
-          { key: 'o15', label: 'Over 1.5 Gol', fair: fo.overUnder?.o15 },
-          { key: 'u15', label: 'Under 1.5 Gol', fair: fo.overUnder?.u15 },
-          { key: 'o25', label: 'Over 2.5 Gol', fair: fo.overUnder?.o25 },
-          { key: 'u25', label: 'Under 2.5 Gol', fair: fo.overUnder?.u25 },
-          { key: 'o35', label: 'Over 3.5 Gol', fair: fo.overUnder?.o35 },
-          { key: 'u35', label: 'Under 3.5 Gol', fair: fo.overUnder?.u35 },
-          { key: 'btts_y', label: 'BTTS: Yes', fair: fo.btts?.yes },
-          { key: 'btts_n', label: 'BTTS: No', fair: fo.btts?.no },
-          { key: 'ah_h05', label: `AH ${homeShort} -0.5`, fair: fo.ah?.h_minus05 },
-          { key: 'ah_h075', label: `AH ${homeShort} -0.75 (est.)`, fair: fo.ah?.h_minus075 },
-          { key: 'ah_h10', label: `AH ${homeShort} -1.0`, fair: fo.ah?.h_minus10 },
-          { key: 'ah_h15', label: `AH ${homeShort} -1.5`, fair: fo.ah?.h_minus15 },
-          { key: 'ah_a05', label: `AH ${awayShort} +0.5`, fair: fo.ah?.a_plus05 },
-          { key: 'ah_a075', label: `AH ${awayShort} +0.75 (est.)`, fair: fo.ah?.a_plus075 },
-          { key: 'ah_a10', label: `AH ${awayShort} +1.0`, fair: fo.ah?.a_plus10 }
+          { key: 'home', label: `1X2: ${homeShort} Menang`, fair: fo.oneXTwo?.home, prob: ip?.oneXTwo?.home },
+          { key: 'draw', label: '1X2: Seri (Draw)', fair: fo.oneXTwo?.draw, prob: ip?.oneXTwo?.draw },
+          { key: 'away', label: `1X2: ${awayShort} Menang`, fair: fo.oneXTwo?.away, prob: ip?.oneXTwo?.away },
+          { key: 'o15', label: 'Over 1.5 Gol', fair: fo.overUnder?.o15, prob: ip?.overUnder?.o15 },
+          { key: 'u15', label: 'Under 1.5 Gol', fair: fo.overUnder?.u15, prob: ip?.overUnder?.u15 },
+          { key: 'o25', label: 'Over 2.5 Gol', fair: fo.overUnder?.o25, prob: ip?.overUnder?.o25 },
+          { key: 'u25', label: 'Under 2.5 Gol', fair: fo.overUnder?.u25, prob: ip?.overUnder?.u25 },
+          { key: 'o35', label: 'Over 3.5 Gol', fair: fo.overUnder?.o35, prob: ip?.overUnder?.o35 },
+          { key: 'u35', label: 'Under 3.5 Gol', fair: fo.overUnder?.u35, prob: ip?.overUnder?.u35 },
+          { key: 'bttsYes', label: 'BTTS: Yes', fair: fo.btts?.yes, prob: ip?.btts?.yes },
+          { key: 'bttsNo', label: 'BTTS: No', fair: fo.btts?.no, prob: ip?.btts?.no },
+          { key: 'ah_h_minus05', label: `AH ${homeShort} -0.5`, fair: fo.ah?.h_minus05, prob: null },
+          { key: 'ah_h_minus075', label: `AH ${homeShort} -0.75 (est.)`, fair: fo.ah?.h_minus075, prob: null },
+          { key: 'ah_h_minus10', label: `AH ${homeShort} -1.0 (non-push)`, fair: fo.ah?.h_minus10, prob: null },
+          { key: 'ah_h_minus15', label: `AH ${homeShort} -1.5`, fair: fo.ah?.h_minus15, prob: null },
+          { key: 'ah_a_plus05', label: `AH ${awayShort} +0.5`, fair: fo.ah?.a_plus05, prob: null },
+          { key: 'ah_a_plus075', label: `AH ${awayShort} +0.75 (est.)`, fair: fo.ah?.a_plus075, prob: null },
+          { key: 'ah_a_plus10', label: `AH ${awayShort} +1.0 (non-push)`, fair: fo.ah?.a_plus10, prob: null }
         ];
         return items.filter(it => it.fair !== null && it.fair !== undefined && Number(it.fair) > 1);
       }
 
-      function computeEV(fairOdds, bookOdds) {
+      function computeEV(fairOdds, bookOdds, exactProb) {
         if (!Number.isFinite(fairOdds) || fairOdds <= 1 || !Number.isFinite(bookOdds) || bookOdds <= 1.01) return null;
-        const p = 1 / fairOdds;
+        const p = (exactProb !== null && exactProb !== undefined && Number.isFinite(Number(exactProb)) && Number(exactProb) > 0 && Number(exactProb) < 1)
+          ? Number(exactProb)
+          : (1 / fairOdds);
         const q = 1 / bookOdds;
         const ev = (p * bookOdds) - 1;
         const edge = p - q;
@@ -1565,83 +1772,134 @@
         const selected = options.find(o => o.key === evSt.marketKey) || options[0];
         if (!selected) return `<div class="muted-xs">Fair odds belum tersedia untuk kalkulasi EV.</div>`;
 
-        const bookOdds = parseDecimal(evSt.bookOdds);
-        const calc = computeEV(Number(selected.fair), bookOdds);
+        const currentBookRaw = evSt.bookOddsByMarket?.[selected.key] ?? '';
+        const bookOdds = parseDecimal(currentBookRaw);
+        const calc = computeEV(Number(selected.fair), bookOdds, selected.prob);
         const hasSevereSkip = !!ctx?.model?.lean?.skipReason;
         const hasFlags = (ctx?.model?.redFlags || []).length > 0;
+        const pushPct = (selected.key === 'ah_h_minus10' || selected.key === 'ah_a_plus10')
+          ? ctx?.model?.ahPushProbs?.h_minus10
+          : null;
 
+        let mainHtml = '';
         if (!calc) {
-          return `<div class="muted-xs">Fair odds model untuk <b>${escapeHtml(selected.label)}</b> = <b>${fmtOdds(selected.fair)}</b> (${fmtProbPct(selected.fair)}). Masukkan odds bandar di atas untuk hitung EV.</div>`;
+          mainHtml = `<div class="muted-xs">Fair odds model untuk <b>${escapeHtml(selected.label)}</b> = <b>${fmtOdds(selected.fair)}</b> (${fmtProbCell(selected.prob, selected.fair)}). Masukkan odds bandar di atas untuk hitung Value Edge &amp; EV.</div>`;
+        } else {
+          let cls = 'skip';
+          let verdict = 'SKIP (EV Negatif)';
+          if (hasSevereSkip && calc.evPct >= 0) {
+            cls = 'skip';
+            verdict = 'SKIP (Red Flag Berat)';
+          } else if (calc.evPct >= 5) {
+            cls = 'value';
+            verdict = hasFlags ? 'VALUE • Cek Red Flag' : 'VALUE BET';
+          } else if (calc.evPct >= 0) {
+            cls = 'lean';
+            verdict = 'LEAN (Edge Tipis)';
+          }
+
+          const evSign = calc.evPct >= 0 ? '+' : '';
+          const edgeSign = calc.edgePct >= 0 ? '+' : '';
+          mainHtml = `
+            <div class="ev-result ${cls}">
+              <div class="ev-top">
+                <span class="ev-badge">${escapeHtml(verdict)}</span>
+                <span class="ev-main-num">${evSign}${calc.evPct.toFixed(1)}% EV</span>
+              </div>
+              <div class="ev-stats">
+                <div>Fair / Bandar<b>${fmtOdds(selected.fair)} / ${bookOdds.toFixed(2)}</b></div>
+                <div>Edge Prob<b>${edgeSign}${calc.edgePct.toFixed(1)}%</b></div>
+                <div>Kelly ¼ (ref)<b>${calc.kellyQuarterPct > 0 ? calc.kellyQuarterPct.toFixed(1) + '%' : '0%'}</b></div>
+              </div>
+            </div>
+            ${pushPct != null ? `<div class="muted-xs">⚠ Garis whole-line: peluang <b>Push / Refund (selisih tepat 1 gol)</b> model ≈ <b>${(pushPct * 100).toFixed(1)}%</b>.</div>` : ''}
+            <div class="muted-xs">Catatan: estimasi statistik dari model Poisson murni (belum memasukkan absen pemain/pergerakan line). Quarter Kelly hanya referensi ukuran risiko.</div>
+          `;
         }
 
-        let cls = 'skip';
-        let verdict = 'SKIP (EV Negatif)';
-        if (hasSevereSkip && calc.evPct >= 0) {
-          cls = 'skip';
-          verdict = 'SKIP (Red Flag Berat)';
-        } else if (calc.evPct >= 5) {
-          cls = 'value';
-          verdict = hasFlags ? 'VALUE • Cek Red Flag' : 'VALUE BET';
-        } else if (calc.evPct >= 0) {
-          cls = 'lean';
-          verdict = 'LEAN (Edge Tipis)';
+        // Saved Multi-Market Value Edge comparison list
+        const savedMap = getBookmakerOddsMap(match.id);
+        const savedRows = options
+          .filter(o => savedMap[o.key] != null)
+          .map(o => {
+            const b = savedMap[o.key];
+            const c = computeEV(Number(o.fair), b, o.prob);
+            return c ? { ...o, bookOdd: b, evPct: c.evPct, edgePct: c.edgePct } : null;
+          })
+          .filter(Boolean);
+
+        let listHtml = '';
+        if (savedRows.length > 0) {
+          listHtml = `
+            <div class="ve-wrap">
+              <div class="ve-head">
+                <span>Perbandingan Market Tersimpan (${savedRows.length})</span>
+                <span>Otomatis dikirim ke AI</span>
+              </div>
+              ${savedRows.map(r => {
+                const isPos = r.evPct > 0;
+                const sign = r.evPct >= 0 ? '+' : '';
+                return `
+                  <div class="ve-row">
+                    <span class="ve-mkt">${escapeHtml(r.label)}</span>
+                    <span class="ve-odds">F ${fmtOdds(r.fair)}</span>
+                    <span class="ve-odds">B ${r.bookOdd.toFixed(2)}</span>
+                    <span class="ve-ev ${isPos ? 'pos' : 'neg'}">${sign}${r.evPct.toFixed(1)}%</span>
+                    <button type="button" class="ve-del" data-del-market="${escapeHtml(r.key)}" title="Hapus">×</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
         }
 
-        const evSign = calc.evPct >= 0 ? '+' : '';
-        const edgeSign = calc.edgePct >= 0 ? '+' : '';
-        return `
-          <div class="ev-result ${cls}">
-            <div class="ev-top">
-              <span class="ev-badge">${escapeHtml(verdict)}</span>
-              <span class="ev-main-num">${evSign}${calc.evPct.toFixed(1)}% EV</span>
-            </div>
-            <div class="ev-stats">
-              <div>Fair / Bandar<b>${fmtOdds(selected.fair)} / ${bookOdds.toFixed(2)}</b></div>
-              <div>Edge Prob<b>${edgeSign}${calc.edgePct.toFixed(1)}%</b></div>
-              <div>Kelly ¼ (ref)<b>${calc.kellyQuarterPct > 0 ? calc.kellyQuarterPct.toFixed(1) + '%' : '0%'}</b></div>
-            </div>
-          </div>
-          <div class="muted-xs">Catatan: estimasi statistik dari model Poisson murni (belum memasukkan absen pemain/pergerakan line). Quarter Kelly hanya referensi ukuran risiko.</div>
-        `;
+        return mainHtml + listHtml;
       }
 
       function buildCompactAiPayload(match, ctx, hRow, aRow) {
         const manual = getManual(match.id);
         const hs = calcStats(hRow);
         const as = calcStats(aRow);
-        const payload = {
-          competition: (state.fixtures && state.fixtures.leagueLabel) || state.league,
-          kickoffWIB: `${formatIndoDate(state.date)} ${formatWIB(match.utcDate)}`,
-          home: {
-            name: match.homeTeam?.name || 'Home',
-            standing: hs ? { pos: hs.pos, pts: hs.pts, played: hs.played, ppg: Number(hs.ppg.toFixed(2)) } : null
-          },
-          away: {
-            name: match.awayTeam?.name || 'Away',
-            standing: as ? { pos: as.pos, pts: as.pts, played: as.played, ppg: Number(as.ppg.toFixed(2)) } : null
+        const bookmakerOdds = getBookmakerOddsMap(match.id);
+
+        const summarizeSide = (sideCtx, standingRow, stats, splitKey) => {
+          const out = {
+            name: sideCtx?.name || standingRow?.team || null,
+            standings: standingRow || (stats ? { position: stats.pos, points: stats.pts, playedGames: stats.played, ppg: Number(stats.ppg.toFixed(2)) } : null)
+          };
+          if (sideCtx) {
+            out.seasonLeague = sideCtx.seasonLeague || sideCtx.overall || null;
+            out.overall = sideCtx.overall || null;
+            out[splitKey] = sideCtx[splitKey] || null;
+            out.defenseSnapshot = sideCtx.defenseSnapshot || null;
+            out.formOrder = sideCtx.formOrder || null;
+            out.form3Latest = sideCtx.form3Latest || null;
+            out.form5 = sideCtx.form5 || [];
+            out.recentTrendSummary = sideCtx.recentTrendSummary || null;
+            out.restDays = sideCtx.restDays ?? null;
+            out.leagueRestDays = sideCtx.leagueRestDays ?? null;
+            out.recentMatches = Array.isArray(sideCtx.recentMatches) ? sideCtx.recentMatches.slice(0, 5) : [];
           }
+          return out;
         };
+
+        const payload = {
+          league: state.league,
+          competition: (state.fixtures && state.fixtures.leagueLabel) || getLeagueInfo(state.league).label,
+          competitionCode: ctx?.competitionCode || null,
+          splitScope: ctx?.splitScope || null,
+          kickoffWIB: `${formatIndoDate(state.date)} ${formatWIB(match.utcDate)}`,
+          home: summarizeSide(ctx?.home, hRow, hs, 'homeSplit'),
+          away: summarizeSide(ctx?.away, aRow, as, 'awaySplit')
+        };
+
         if (ctx) {
-          payload.home.form5 = ctx.home?.form5;
-          payload.home.overall = ctx.home?.overall;
-          payload.home.homeSplit = ctx.home?.homeSplit;
-          payload.home.restDays = ctx.home?.restDays;
-          payload.away.form5 = ctx.away?.form5;
-          payload.away.overall = ctx.away?.overall;
-          payload.away.awaySplit = ctx.away?.awaySplit;
-          payload.away.restDays = ctx.away?.restDays;
-          payload.h2h = ctx.h2h?.available ? ctx.h2h.summary : { available: false };
-          payload.model = ctx.model;
+          payload.h2h = ctx.h2h || { available: false };
+          payload.model = ctx.model || null;
+          payload.indicativeOdds = ctx.indicativeOdds || null;
         }
-        const evSt = getEvState(match.id);
-        const bookOdds = parseDecimal(evSt.bookOdds);
-        if (ctx && Number.isFinite(bookOdds) && bookOdds > 1.01) {
-          const opts = getEvMarketOptions(ctx, shortTeam(payload.home.name), shortTeam(payload.away.name));
-          const sel = opts.find(o => o.key === evSt.marketKey);
-          if (sel) {
-            const c = computeEV(Number(sel.fair), bookOdds);
-            if (c) payload.evCheck = { market: sel.label, fairOdds: sel.fair, bookOdds, evPct: Number(c.evPct.toFixed(1)) };
-          }
+        if (Object.keys(bookmakerOdds).length > 0) {
+          payload.bookmakerOdds = bookmakerOdds;
         }
         const notes = {};
         if (manual.injuries.trim()) notes.injuries = manual.injuries.trim();
@@ -1654,44 +1912,74 @@
       function buildPrompt(match, hRow, aRow, ctx) {
         const home = match.homeTeam?.name || 'Home';
         const away = match.awayTeam?.name || 'Away';
-        const lgLabel = (state.fixtures && state.fixtures.leagueLabel) || state.league;
+        const lgLabel = (state.fixtures && state.fixtures.leagueLabel) || getLeagueInfo(state.league).label;
         const hs = calcStats(hRow);
         const as = calcStats(aRow);
         const manual = getManual(match.id);
+        const bookOddsMap = getBookmakerOddsMap(match.id);
         const lines = [];
 
-        lines.push(`Analisa pertandingan sepak bola berbasis data (PitchLens v3):`);
+        lines.push(`Analisa pertandingan sepak bola berbasis data (PitchLens v3.1):`);
         lines.push(`- Kompetisi: ${lgLabel}${match.matchday ? ` (MD ${match.matchday})` : ''}`);
         lines.push(`- Pertandingan: ${home} (H) vs ${away} (A)`);
         lines.push(`- Jadwal: ${formatIndoDate(state.date)} — ${formatWIB(match.utcDate)}`);
         lines.push('');
 
         if (hs && as) {
-          lines.push(`KLASEMEN SAAT INI:`);
+          lines.push(`KLASEMEN LIGA RESMI:`);
           lines.push(`• ${home}: #${hs.pos} | ${hs.pts}p (${hs.played} main, ${hs.wdl}) | Gol ${hs.gf}:${hs.ga} | PPG ${hs.ppg.toFixed(2)}`);
           lines.push(`• ${away}: #${as.pos} | ${as.pts}p (${as.played} main, ${as.wdl}) | Gol ${as.gf}:${as.ga} | PPG ${as.ppg.toFixed(2)}`);
           lines.push('');
         }
 
         if (ctx) {
-          lines.push(`DATA MATCH-CONTEXT & MODEL POISSON (auto dari football-data.org):`);
-          lines.push(`• Form 5 laga: ${home} [${(ctx.home?.form5 || []).join('')}] (rest ${ctx.home?.restDays ?? '-'}h) | ${away} [${(ctx.away?.form5 || []).join('')}] (rest ${ctx.away?.restDays ?? '-'}h)`);
-          lines.push(`• Split venue: ${home} Home ${ctx.home?.homeSplit?.w}-${ctx.home?.homeSplit?.d}-${ctx.home?.homeSplit?.l} (GF ${ctx.home?.homeSplit?.gf}:GA ${ctx.home?.homeSplit?.ga}, PPG ${ctx.home?.homeSplit?.ppg}) | ${away} Away ${ctx.away?.awaySplit?.w}-${ctx.away?.awaySplit?.d}-${ctx.away?.awaySplit?.l} (GF ${ctx.away?.awaySplit?.gf}:GA ${ctx.away?.awaySplit?.ga}, PPG ${ctx.away?.awaySplit?.ppg})`);
+          lines.push(`DATA MATCH-CONTEXT & MODEL POISSON (${ctx.providerSource || 'API'}):`);
+          const scH = ctx.splitScope?.home || ctx.splitScope || '-';
+          const scA = ctx.splitScope?.away || ctx.splitScope || '-';
+          lines.push(`• Scope split: Home=${scH} | Away=${scA}`);
+          lines.push(`• Form 5 (${ctx.home?.formOrder || 'RAW'}): ${home} [${(ctx.home?.form5 || []).join('-')}] (rest ${ctx.home?.restDays ?? '-'}h) | ${away} [${(ctx.away?.form5 || []).join('-')}] (rest ${ctx.away?.restDays ?? '-'}h)`);
+          if (ctx.home?.recentTrendSummary) lines.push(`• Tren terbaru ${home}: ${ctx.home.recentTrendSummary}`);
+          if (ctx.away?.recentTrendSummary) lines.push(`• Tren terbaru ${away}: ${ctx.away.recentTrendSummary}`);
+          if (ctx.home?.homeSplit?.available !== false) {
+            lines.push(`• Split venue: ${home} Home ${ctx.home?.homeSplit?.played ?? 0}g ${ctx.home?.homeSplit?.w ?? 0}-${ctx.home?.homeSplit?.d ?? 0}-${ctx.home?.homeSplit?.l ?? 0} (${ctx.home?.homeSplit?.gf ?? 0}:${ctx.home?.homeSplit?.ga ?? 0}, PPG ${fmtOdds(ctx.home?.homeSplit?.ppg)}) | ${away} Away ${ctx.away?.awaySplit?.played ?? 0}g ${ctx.away?.awaySplit?.w ?? 0}-${ctx.away?.awaySplit?.d ?? 0}-${ctx.away?.awaySplit?.l ?? 0} (${ctx.away?.awaySplit?.gf ?? 0}:${ctx.away?.awaySplit?.ga ?? 0}, PPG ${fmtOdds(ctx.away?.awaySplit?.ppg)})`);
+          }
+          if (ctx.home?.defenseSnapshot || ctx.away?.defenseSnapshot) {
+            const hd = ctx.home?.defenseSnapshot;
+            const ad = ctx.away?.defenseSnapshot;
+            lines.push(`• Pertahanan liga (GA/laga): ${home} ${hd?.gaPerGame ?? '-'} (split ${hd?.splitGaPerGame ?? '-'})${hd?.tightDefenseWarning ? ' [KETAT]' : ''} | ${away} ${ad?.gaPerGame ?? '-'} (split ${ad?.splitGaPerGame ?? '-'})${ad?.tightDefenseWarning ? ' [KETAT]' : ''}`);
+          }
           if (ctx.h2h?.available && ctx.h2h.summary) {
             const s = ctx.h2h.summary;
-            lines.push(`• H2H (${s.total} laga): H ${s.homeWins} / D ${s.draws} / A ${s.awayWins} | Avg ${s.avgGoals} gol | BTTS ${s.bttsPct}% | O2.5 ${s.over25Pct}%`);
+            lines.push(`• H2H (${ctx.h2h.scope || 'ALL'}, ${s.total} laga): H ${s.homeWins} / D ${s.draws} / A ${s.awayWins} | Avg ${s.avgGoals} gol | BTTS ${s.bttsPct}% | O2.5 ${s.over25Pct}%`);
           } else {
             lines.push(`• H2H: tidak tersedia`);
           }
-          lines.push(`• Model Lambda: ${home} ${ctx.model?.lambdaHome} vs ${away} ${ctx.model?.lambdaAway}`);
-          const fo = ctx.model?.fairOdds;
-          if (fo) {
-            lines.push(`• Fair Odds 1X2: ${fo.oneXTwo?.home} / ${fo.oneXTwo?.draw} / ${fo.oneXTwo?.away}`);
-            lines.push(`• Fair Odds O/U 2.5: ${fo.overUnder?.o25} / ${fo.overUnder?.u25} | BTTS Y/N: ${fo.btts?.yes} / ${fo.btts?.no}`);
-            lines.push(`• Fair Odds AH: H -0.5 (${fo.ah?.h_minus05}), H -0.75 (${fo.ah?.h_minus075}), H -1.0 (${fo.ah?.h_minus10}) | A +0.5 (${fo.ah?.a_plus05}), A +1.0 (${fo.ah?.a_plus10})`);
+          if (ctx.model) {
+            lines.push(`• Model Lambda: ${home} ${ctx.model.lambdaHome} vs ${away} ${ctx.model.lambdaAway}`);
+            const fo = ctx.model.fairOdds;
+            if (fo) {
+              lines.push(`• Fair Odds 1X2: ${fo.oneXTwo?.home} / ${fo.oneXTwo?.draw} / ${fo.oneXTwo?.away}`);
+              lines.push(`• Fair Odds O/U 2.5: ${fo.overUnder?.o25} / ${fo.overUnder?.u25} | BTTS Y/N: ${fo.btts?.yes} / ${fo.btts?.no}`);
+              lines.push(`• Fair Odds AH: H -0.5 (${fo.ah?.h_minus05}), H -0.75 (${fo.ah?.h_minus075}), H -1.0 (${fo.ah?.h_minus10}) | A +0.5 (${fo.ah?.a_plus05}), A +1.0 (${fo.ah?.a_plus10})`);
+            }
+            if (ctx.model.ahPushProbs?.h_minus10 != null) {
+              lines.push(`• Peluang Push AH -1.0 / +1.0: ${(ctx.model.ahPushProbs.h_minus10 * 100).toFixed(1)}%`);
+            }
+            if (ctx.model.redFlags?.length) lines.push(`• Red Flags: ${ctx.model.redFlags.join(', ')}`);
+            if (ctx.model.lean?.primaryMarket) lines.push(`• Lean Model: ${ctx.model.lean.primaryMarket}`);
           }
-          if (ctx.model?.redFlags?.length) lines.push(`• Red Flags: ${ctx.model.redFlags.join(', ')}`);
-          if (ctx.model?.lean?.primaryMarket) lines.push(`• Lean Model: ${ctx.model.lean.primaryMarket}`);
+          const evOpts = getEvMarketOptions(ctx, shortTeam(home), shortTeam(away));
+          const evEntries = evOpts.filter(o => bookOddsMap[o.key] != null).map(o => {
+            const b = bookOddsMap[o.key];
+            const c = computeEV(Number(o.fair), b, o.prob);
+            if (!c) return null;
+            const s = c.evPct >= 0 ? '+' : '';
+            return `  - ${o.label}: Fair ${fmtOdds(o.fair)} vs Bandar ${b.toFixed(2)} -> EV ${s}${c.evPct.toFixed(1)}%`;
+          }).filter(Boolean);
+          if (evEntries.length) {
+            lines.push(`• Cek Value Edge (Odds Bandar vs Fair):`);
+            lines.push(...evEntries);
+          }
           lines.push('');
         }
 
@@ -1705,11 +1993,12 @@
           lines.push('');
         }
 
-        lines.push('Tolong analisa secara jujur & terstruktur (jangan mengarang angka di luar data):');
-        lines.push('1. Gambaran taktis & validasi form/split');
-        lines.push('2. Risiko utama, cedera/rotasi, dan red flag');
-        lines.push('3. Evaluasi value market (1X2, Asian Handicap, O/U, BTTS)');
-        lines.push('4. 1–2 opsi paling masuk akal beserta skenario kejutan.');
+        lines.push('Tolong analisa jujur & terstruktur (jangan mengarang angka di luar data):');
+        lines.push('1. Gambaran taktis & tren terbaru (patuhi urutan form terbaru→lama)');
+        lines.push('2. Benturan pertahanan liga vs H2H');
+        lines.push('3. Risiko utama, cedera/rotasi, red flag & potensi Push');
+        lines.push('4. Evaluasi Value Edge (jangan rekomendasikan pasar EV negatif)');
+        lines.push('5. 1–2 opsi paling masuk akal beserta skenario kejutan.');
         return lines.join('\n');
       }
 
@@ -1718,7 +2007,7 @@
         const list = matches.slice(0, 5);
         return `
           <details class="fold">
-            <summary>${escapeHtml(title)} (${list.length} terakhir)</summary>
+            <summary>${escapeHtml(title)} (${list.length} laga liga terakhir)</summary>
             <div class="fold-list">
               ${list.map(m => `
                 <div class="rm-row">
@@ -1733,10 +2022,50 @@
         `;
       }
 
+      function renderIndicativeOddsCard(ctx, homeShort, awayShort) {
+        const io = ctx?.indicativeOdds;
+        if (!io) return '';
+        const chips = [];
+        if (io.moneyLine?.home != null) chips.push({ key: 'home', label: `1 (${homeShort})`, odd: io.moneyLine.home });
+        if (io.moneyLine?.draw != null) chips.push({ key: 'draw', label: 'X (Draw)', odd: io.moneyLine.draw });
+        if (io.moneyLine?.away != null) chips.push({ key: 'away', label: `2 (${awayShort})`, odd: io.moneyLine.away });
+        const lineStr = String(io.totals?.over?.line || io.overUnderLine || '');
+        const isLine25 = /2\.5/.test(lineStr);
+        if (isLine25 && io.totals?.over?.close != null) chips.push({ key: 'o25', label: 'Over 2.5', odd: io.totals.over.close });
+        if (isLine25 && io.totals?.under?.close != null) chips.push({ key: 'u25', label: 'Under 2.5', odd: io.totals.under.close });
+
+        return `
+          <div class="section-card">
+            <div class="sec-head">
+              <span class="sec-title">Odds Indikatif (${escapeHtml(io.provider || 'ESPN')})</span>
+              <span class="badge-cache warn">Referensi</span>
+            </div>
+            <div class="odds-grid">
+              <div class="odds-cell"><div class="odds-lbl">Home (1)</div><div class="odds-val">${fmtOdds(io.moneyLine?.home)}</div></div>
+              <div class="odds-cell"><div class="odds-lbl">Draw (X)</div><div class="odds-val">${fmtOdds(io.moneyLine?.draw)}</div></div>
+              <div class="odds-cell"><div class="odds-lbl">Away (2)</div><div class="odds-val">${fmtOdds(io.moneyLine?.away)}</div></div>
+            </div>
+            ${(io.overUnderLine != null || io.totals?.over?.close != null) ? `
+              <div class="odds-grid two" style="margin-bottom:4px;">
+                <div class="odds-cell"><div class="odds-lbl">Over ${escapeHtml(io.overUnderLine ?? '-')}</div><div class="odds-val" style="font-size:13px;">${fmtOdds(io.totals?.over?.close ?? io.totals?.over?.open)}</div></div>
+                <div class="odds-cell"><div class="odds-lbl">Under ${escapeHtml(io.overUnderLine ?? '-')}</div><div class="odds-val" style="font-size:13px;">${fmtOdds(io.totals?.under?.close ?? io.totals?.under?.open)}</div></div>
+              </div>
+            ` : ''}
+            ${(chips.length && ctx.model?.fairOdds) ? `
+              <div class="muted-xs" style="margin-top:6px;">Ketuk untuk isi cepat ke Kalkulator EV:</div>
+              <div class="quick-odds-grid">
+                ${chips.map(c => `<button type="button" class="q-odd-btn" data-quick-key="${escapeHtml(c.key)}" data-quick-odd="${c.odd}">${escapeHtml(c.label)}<span>${fmtOdds(c.odd)}</span></button>`).join('')}
+              </div>
+            ` : ''}
+            <div class="muted-xs">${escapeHtml(ctx.oddsNote || 'Odds indikatif — selalu cek harga akhir di buku taruhan.')}</div>
+          </div>
+        `;
+      }
+
       async function openMatchModal(match) {
         state.selectedMatch = match;
         elMatchModal.classList.add('open');
-        getCachedCtx(match.id);
+        getCachedCtx(state.league, match.id);
         renderMatchModal(match, !state.standingsMap[state.league]);
 
         if (!state.standingsMap[state.league]) {
@@ -1775,23 +2104,28 @@
 
       function renderMatchModal(match, loadingStd) {
         const matchId = match.id;
+        const leagueSlug = state.league;
+        const lgInfo = getLeagueInfo(leagueSlug);
+        const cKey = getCtxCacheKey(leagueSlug, matchId);
         const homeName = match.homeTeam?.name || 'Home';
         const awayName = match.awayTeam?.name || 'Away';
         const homeShort = shortTeam(homeName);
         const awayShort = shortTeam(awayName);
-        const hRow = findStandingRow(state.league, homeName);
-        const aRow = findStandingRow(state.league, awayName);
-        const hs = calcStats(hRow);
-        const as = calcStats(aRow);
-        const stMeta = getStatusMeta(match.status, match.utcDate);
-        const ctx = getCachedCtx(matchId);
-        const isCtxLoading = !!state.ctxLoading[matchId];
-        const ctxErr = state.ctxError[matchId];
+        const hRow = findStandingRow(leagueSlug, homeName, match.homeTeam?.id);
+        const aRow = findStandingRow(leagueSlug, awayName, match.awayTeam?.id);
+        const ctx = getCachedCtx(leagueSlug, matchId);
+        const effHomeRow = ctx?.home?.standings || hRow;
+        const effAwayRow = ctx?.away?.standings || aRow;
+        const hs = calcStats(effHomeRow);
+        const as = calcStats(effAwayRow);
+        const stMeta = getStatusMeta(match.status, match.utcDate, match.statusDetail);
+        const isCtxLoading = !!state.ctxLoading[cKey];
+        const ctxErr = state.ctxError[cKey];
         const manual = getManual(matchId);
         const evSt = getEvState(matchId);
         const aiRes = state.aiByMatch[matchId];
         const isAiLoading = !!state.aiLoading[matchId];
-        const hasIds = !!(match.id && (match.homeTeam?.id ?? hRow?.teamId) && (match.awayTeam?.id ?? aRow?.teamId));
+        const hasIds = !!(match.id && (match.homeTeam?.id ?? hRow?.teamId) !== undefined && (match.homeTeam?.id ?? hRow?.teamId) !== null && (match.awayTeam?.id ?? aRow?.teamId) !== undefined && (match.awayTeam?.id ?? aRow?.teamId) !== null);
 
         // 1. Table Snapshot
         let cmpHtml = '';
@@ -1807,145 +2141,215 @@
             <div class="cmp-grid">
               <div class="cmp-row hdr">
                 <div>${escapeHtml(homeShort)}</div>
-                <div>Tabel Liga</div>
+                <div>Klasemen Liga</div>
                 <div>${escapeHtml(awayShort)}</div>
               </div>
               ${row('Posisi', `#${hs.pos}`, `#${as.pos}`, hs.pos < as.pos, as.pos < hs.pos)}
               ${row('Poin (Main)', `${hs.pts} (${hs.played})`, `${as.pts} (${as.played})`, hs.pts > as.pts, as.pts > hs.pts)}
-              ${row('PPG', hs.ppg.toFixed(2), as.ppg.toFixed(2), hs.ppg > as.ppg, as.ppg > hs.ppg)}
-              ${row('Avg Gol / Kebobolan', `${hs.gfpg.toFixed(2)} / ${hs.gapg.toFixed(2)}`, `${as.gfpg.toFixed(2)} / ${as.gapg.toFixed(2)}`, false, false)}
+              ${row('PPG Resmi', hs.ppg.toFixed(2), as.ppg.toFixed(2), hs.ppg > as.ppg, as.ppg > hs.ppg)}
+              ${row('Avg Gol / Bobol', `${hs.gfpg.toFixed(2)} / ${hs.gapg.toFixed(2)}`, `${as.gfpg.toFixed(2)} / ${as.gapg.toFixed(2)}`, false, false)}
             </div>
           `;
         } else if (loadingStd) {
           cmpHtml = `<div class="info-note" style="margin-bottom:12px;">Menarik klasemen singkat...</div>`;
         }
 
-        // 2. Match Context v3 Section
+        // 2. Match Context v3.1 Section
         let ctxSectionHtml = '';
         if (isCtxLoading) {
           ctxSectionHtml = `
             <div class="section-card" style="text-align:center; padding:22px 14px;">
-              <div class="sec-title" style="margin-bottom:6px;">Menarik data mendalam...</div>
-              <div style="font-size:12px; color:var(--muted);">Menghitung form 5/10 laga, split kandang/tandang, H2H, &amp; matriks Poisson.</div>
+              <div class="sec-title" style="margin-bottom:6px;">Menarik data mendalam v3.1...</div>
+              <div style="font-size:12px; color:var(--muted);">${lgInfo.provider === 'espn' ? 'Menarik klasemen, odds indikatif &amp; Poisson dari ESPN.' : 'Memfilter laga khusus liga (bebas piala), PPG resmi, H2H, &amp; matriks Poisson.'}</div>
             </div>
           `;
         } else if (!ctx) {
           ctxSectionHtml = `
             <div class="section-card">
               <div class="sec-head">
-                <span class="sec-title">Analisa Mendalam (v3)</span>
-                <span class="badge-cache">5 req / 10 mnt</span>
+                <span class="sec-title">Analisa Mendalam (v3.1)</span>
+                <span class="badge-cache ${lgInfo.provider === 'espn' ? 'blue' : ''}">${lgInfo.provider === 'espn' ? 'ESPN • Ringan' : 'Cache 30 mnt'}</span>
               </div>
               ${ctxErr ? `<div class="skip-banner" style="margin:0 0 10px;">${escapeHtml(ctxErr)}</div>` : ''}
               <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
-                Tarik tren 5–10 laga, split kandang/tandang, H2H, <b>Fair Odds Poisson</b>, dan <b>Kalkulator EV</b> otomatis tanpa copy-paste.
+                ${lgInfo.provider === 'espn'
+                  ? 'Tarik klasemen resmi, <b>Fair Odds Poisson</b>, odds indikatif ESPN (jika tersedia), dan <b>Kalkulator Value Edge</b>.'
+                  : 'Tarik <b>Split Liga Murni (bebas piala)</b>, PPG resmi, form kronologis, H2H liga, <b>Fair Odds Poisson</b>, &amp; <b>Value Edge</b>.'}
               </p>
               <button class="btn btn-primary btn-block" id="btnFetchCtx" ${!hasIds ? 'disabled' : ''}>
-                ${hasIds ? '⚡ Tarik Analisa Mendalam (Poisson &amp; H2H)' : 'ID Tim Tidak Tersedia'}
+                ${hasIds ? '⚡ Tarik Analisa Mendalam (v3.1)' : 'ID Tim Tidak Tersedia'}
               </button>
             </div>
           `;
         } else {
           const fo = ctx.model?.fairOdds || {};
+          const ip = ctx.model?.impliedProbs || {};
           const flags = ctx.model?.redFlags || [];
           const hForm = ctx.home?.form5 || [];
           const aForm = ctx.away?.form5 || [];
+          const isHomeNewestFirst = ctx.home?.formOrder === 'NEWEST_FIRST';
+          const isAwayNewestFirst = ctx.away?.formOrder === 'NEWEST_FIRST';
           const evOptions = getEvMarketOptions(ctx, homeShort, awayShort);
+          const currentBookVal = evSt.bookOddsByMarket?.[evSt.marketKey] ?? '';
+          const hScope = typeof ctx.splitScope === 'object' ? ctx.splitScope?.home : ctx.splitScope;
+          const aScope = typeof ctx.splitScope === 'object' ? ctx.splitScope?.away : ctx.splitScope;
+          const isLeagueClean = hScope === 'LEAGUE_CURRENT_SEASON' && aScope === 'LEAGUE_CURRENT_SEASON';
+          const scopeText = isLeagueClean
+            ? 'Liga Musim Ini ✓'
+            : (SPLIT_SCOPE_LABELS[hScope] || hScope || ctx.providerSource || '-');
+          const pushPct = ctx.model?.ahPushProbs?.h_minus10;
+          const hDef = ctx.home?.defenseSnapshot;
+          const aDef = ctx.away?.defenseSnapshot;
+          const hasSplitData = ctx.home?.homeSplit?.available !== false && ctx.away?.awaySplit?.available !== false;
+          const hSeasonPpg = ctx.home?.seasonLeague?.ppg ?? effHomeRow?.ppg;
+          const aSeasonPpg = ctx.away?.seasonLeague?.ppg ?? effAwayRow?.ppg;
 
           ctxSectionHtml = `
             <!-- Model Summary -->
             <div class="section-card">
               <div class="sec-head">
                 <span class="sec-title">Model Poisson &amp; Lean</span>
-                <div style="display:flex; gap:6px; align-items:center;">
+                <div style="display:flex; gap:5px; align-items:center;">
+                  <span class="badge-cache ${isLeagueClean ? 'live' : 'warn'}" title="Sumber split">${escapeHtml(scopeText)}</span>
                   <span class="badge-cache ${ctx.source === 'live' ? 'live' : ''}">${ctx.source === 'live' ? 'LIVE' : 'CACHE'}</span>
-                  <button class="btn btn-secondary btn-sm" id="btnRefreshCtx" title="Panggil ulang dari Worker (cache server 30 mnt)">↻</button>
+                  <button class="btn btn-secondary btn-sm" id="btnRefreshCtx" title="Panggil ulang dari Worker">↻</button>
                 </div>
               </div>
 
-              <div class="lambda-row">
-                <div>
-                  <div class="lambda-num">${fmtOdds(ctx.model?.lambdaHome)}</div>
-                  <div class="lambda-lbl">λ ${escapeHtml(homeShort)}</div>
+              ${ctx.model ? `
+                <div class="lambda-row">
+                  <div>
+                    <div class="lambda-num">${fmtOdds(ctx.model.lambdaHome)}</div>
+                    <div class="lambda-lbl">λ ${escapeHtml(homeShort)}</div>
+                  </div>
+                  <div style="font-size:11px; font-weight:700; color:var(--dim);">xG EST</div>
+                  <div>
+                    <div class="lambda-num">${fmtOdds(ctx.model.lambdaAway)}</div>
+                    <div class="lambda-lbl">λ ${escapeHtml(awayShort)}</div>
+                  </div>
                 </div>
-                <div style="font-size:11px; font-weight:700; color:var(--dim);">xG EST</div>
-                <div>
-                  <div class="lambda-num">${fmtOdds(ctx.model?.lambdaAway)}</div>
-                  <div class="lambda-lbl">λ ${escapeHtml(awayShort)}</div>
+
+                <div class="lean-box">
+                  <strong>Arahan Utama Model (Cek Odd vs Fair Dulu!)</strong>
+                  ${escapeHtml(ctx.model.lean?.primaryMarket || '-')}
                 </div>
-              </div>
 
-              <div class="lean-box">
-                <strong>Arahan Utama Model</strong>
-                ${escapeHtml(ctx.model?.lean?.primaryMarket || '-')}
-              </div>
+                ${flags.length ? `
+                  <div class="flag-list">
+                    ${flags.map(f => `<span class="flag-chip ${f === 'LOW_SAMPLE' || f === 'UNFILTERED_COMPETITIONS' ? 'bad' : ''}">⚠ ${escapeHtml(FLAG_LABELS[f] || f)}</span>`).join('')}
+                  </div>
+                ` : `<div style="font-size:11px; color:var(--accent);">✓ Tidak ada red flag utama terdeteksi.</div>`}
 
-              ${flags.length ? `
-                <div class="flag-list">
-                  ${flags.map(f => `<span class="flag-chip ${f === 'LOW_SAMPLE' ? 'bad' : ''}">⚠ ${escapeHtml(FLAG_LABELS[f] || f)}</span>`).join('')}
-                </div>
-              ` : `<div style="font-size:11px; color:var(--accent);">✓ Tidak ada red flag utama terdeteksi.</div>`}
-
-              ${ctx.model?.lean?.skipReason ? `<div class="skip-banner">${escapeHtml(ctx.model.lean.skipReason)}</div>` : ''}
+                ${ctx.model.lean?.skipReason ? `<div class="skip-banner">${escapeHtml(ctx.model.lean.skipReason)}</div>` : ''}
+              ` : `<div class="muted-xs">Model Poisson belum tersedia karena data klasemen minimal 2 laga belum cukup.</div>`}
             </div>
 
-            <!-- Form & Split -->
+            ${renderIndicativeOddsCard(ctx, homeShort, awayShort)}
+
+            <!-- Form, Defense & Split -->
             <div class="section-card">
               <div class="sec-head">
-                <span class="sec-title">Form 5 Laga &amp; Istirahat</span>
+                <span class="sec-title">Form, Istirahat &amp; Split Liga</span>
+                <span class="badge-cache">${isHomeNewestFirst ? 'Kiri = Terbaru' : 'Raw ESPN'}</span>
               </div>
               <div class="form-wrap">
-                <div class="form-line">
-                  <div class="form-team-meta">
-                    <div class="form-team-name">${escapeHtml(homeShort)} (H)</div>
-                    <div class="form-rest ${ctx.home?.restDays != null && ctx.home.restDays < 3 ? 'warn' : ''}">
-                      Istirahat: ${ctx.home?.restDays ?? '-'} hari
+                <div class="form-box">
+                  <div class="form-line">
+                    <div class="form-team-meta">
+                      <div class="form-team-name">${escapeHtml(homeShort)} (H)</div>
+                      <div class="form-rest ${ctx.home?.restDays != null && ctx.home.restDays < 3 ? 'warn' : ''}">
+                        Istirahat: ${ctx.home?.restDays ?? '-'} hr${(ctx.home?.leagueRestDays != null && ctx.home.leagueRestDays !== ctx.home.restDays) ? ` (Liga: ${ctx.home.leagueRestDays} hr)` : ''}
+                      </div>
+                    </div>
+                    <div class="wdl-strip">
+                      ${hForm.length ? hForm.map((r, i) => `<span class="wdl ${escapeHtml(r)} ${isHomeNewestFirst && i === 0 ? 'latest' : ''}">${escapeHtml(r)}</span>`).join('') : '<span class="muted-xs">-</span>'}
                     </div>
                   </div>
-                  <div class="wdl-strip">
-                    ${hForm.length ? hForm.map(r => `<span class="wdl ${escapeHtml(r)}">${escapeHtml(r)}</span>`).join('') : '<span class="muted-xs">-</span>'}
-                  </div>
+                  ${ctx.home?.recentTrendSummary ? `<div class="form-trend">${escapeHtml(ctx.home.recentTrendSummary)}</div>` : ''}
                 </div>
-                <div class="form-line">
-                  <div class="form-team-meta">
-                    <div class="form-team-name">${escapeHtml(awayShort)} (A)</div>
-                    <div class="form-rest ${ctx.away?.restDays != null && ctx.away.restDays < 3 ? 'warn' : ''}">
-                      Istirahat: ${ctx.away?.restDays ?? '-'} hari
+                <div class="form-box">
+                  <div class="form-line">
+                    <div class="form-team-meta">
+                      <div class="form-team-name">${escapeHtml(awayShort)} (A)</div>
+                      <div class="form-rest ${ctx.away?.restDays != null && ctx.away.restDays < 3 ? 'warn' : ''}">
+                        Istirahat: ${ctx.away?.restDays ?? '-'} hr${(ctx.away?.leagueRestDays != null && ctx.away.leagueRestDays !== ctx.away.restDays) ? ` (Liga: ${ctx.away.leagueRestDays} hr)` : ''}
+                      </div>
+                    </div>
+                    <div class="wdl-strip">
+                      ${aForm.length ? aForm.map((r, i) => `<span class="wdl ${escapeHtml(r)} ${isAwayNewestFirst && i === 0 ? 'latest' : ''}">${escapeHtml(r)}</span>`).join('') : '<span class="muted-xs">-</span>'}
                     </div>
                   </div>
-                  <div class="wdl-strip">
-                    ${aForm.length ? aForm.map(r => `<span class="wdl ${escapeHtml(r)}">${escapeHtml(r)}</span>`).join('') : '<span class="muted-xs">-</span>'}
-                  </div>
+                  ${ctx.away?.recentTrendSummary ? `<div class="form-trend">${escapeHtml(ctx.away.recentTrendSummary)}</div>` : ''}
                 </div>
               </div>
 
-              <div class="cmp-grid" style="margin:10px 0 0;">
-                <div class="cmp-row hdr">
-                  <div>${escapeHtml(homeShort)}</div>
-                  <div>Split Venue</div>
-                  <div>${escapeHtml(awayShort)}</div>
+              ${hasSplitData ? `
+                <div class="cmp-grid" style="margin:10px 0 0;">
+                  <div class="cmp-row hdr">
+                    <div>${escapeHtml(homeShort)} (H)</div>
+                    <div>Split Liga</div>
+                    <div>${escapeHtml(awayShort)} (A)</div>
+                  </div>
+                  <div class="cmp-row">
+                    <div class="cmp-val">${ctx.home?.homeSplit?.played ?? 0} laga</div>
+                    <div class="cmp-lbl">Main (H vs A)</div>
+                    <div class="cmp-val">${ctx.away?.awaySplit?.played ?? 0} laga</div>
+                  </div>
+                  <div class="cmp-row">
+                    <div class="cmp-val">${ctx.home?.homeSplit?.w ?? 0}-${ctx.home?.homeSplit?.d ?? 0}-${ctx.home?.homeSplit?.l ?? 0}</div>
+                    <div class="cmp-lbl">W-D-L (H vs A)</div>
+                    <div class="cmp-val">${ctx.away?.awaySplit?.w ?? 0}-${ctx.away?.awaySplit?.d ?? 0}-${ctx.away?.awaySplit?.l ?? 0}</div>
+                  </div>
+                  <div class="cmp-row">
+                    <div class="cmp-val">${ctx.home?.homeSplit?.gf ?? 0}:${ctx.home?.homeSplit?.ga ?? 0}</div>
+                    <div class="cmp-lbl">Gol (H vs A)</div>
+                    <div class="cmp-val">${ctx.away?.awaySplit?.gf ?? 0}:${ctx.away?.awaySplit?.ga ?? 0}</div>
+                  </div>
+                  <div class="cmp-row">
+                    <div class="cmp-val">${fmtOdds(ctx.home?.homeSplit?.ppg)}</div>
+                    <div class="cmp-lbl">PPG Split (H vs A)</div>
+                    <div class="cmp-val">${fmtOdds(ctx.away?.awaySplit?.ppg)}</div>
+                  </div>
+                  <div class="cmp-row">
+                    <div class="cmp-val">${fmtOdds(hSeasonPpg)}</div>
+                    <div class="cmp-lbl">PPG Musim Liga</div>
+                    <div class="cmp-val">${fmtOdds(aSeasonPpg)}</div>
+                  </div>
+                  <div class="cmp-row">
+                    <div class="cmp-val">${fmtOdds(ctx.home?.overall?.ppg)}</div>
+                    <div class="cmp-lbl">PPG 10 Laga Liga</div>
+                    <div class="cmp-val">${fmtOdds(ctx.away?.overall?.ppg)}</div>
+                  </div>
                 </div>
-                <div class="cmp-row">
-                  <div class="cmp-val">${ctx.home?.homeSplit?.w ?? 0}-${ctx.home?.homeSplit?.d ?? 0}-${ctx.home?.homeSplit?.l ?? 0}</div>
-                  <div class="cmp-lbl">W-D-L (H vs A)</div>
-                  <div class="cmp-val">${ctx.away?.awaySplit?.w ?? 0}-${ctx.away?.awaySplit?.d ?? 0}-${ctx.away?.awaySplit?.l ?? 0}</div>
+              ` : `<div class="muted-xs" style="margin-top:8px;">Split kandang/tandang belum tersedia dari ESPN — model memakai rata-rata gol musim liga resmi.</div>`}
+
+              ${(hDef || aDef) ? `
+                <div class="cmp-grid" style="margin:8px 0 0;">
+                  <div class="cmp-row hdr">
+                    <div>${escapeHtml(homeShort)}</div>
+                    <div>Profil Pertahanan</div>
+                    <div>${escapeHtml(awayShort)}</div>
+                  </div>
+                  <div class="cmp-row">
+                    <div class="cmp-val ${hDef?.tightDefenseWarning ? 'tight' : ''}">${fmtOdds(hDef?.gaPerGame)}</div>
+                    <div class="cmp-lbl">Bobol/Laga (Musim)</div>
+                    <div class="cmp-val ${aDef?.tightDefenseWarning ? 'tight' : ''}">${fmtOdds(aDef?.gaPerGame)}</div>
+                  </div>
+                  ${(hDef?.splitGaPerGame != null || aDef?.splitGaPerGame != null) ? `
+                    <div class="cmp-row">
+                      <div class="cmp-val ${hDef?.splitTightDefense ? 'tight' : ''}">${fmtOdds(hDef?.splitGaPerGame)}</div>
+                      <div class="cmp-lbl">Bobol/Laga (Split)</div>
+                      <div class="cmp-val ${aDef?.splitTightDefense ? 'tight' : ''}">${fmtOdds(aDef?.splitGaPerGame)}</div>
+                    </div>
+                  ` : ''}
                 </div>
-                <div class="cmp-row">
-                  <div class="cmp-val">${ctx.home?.homeSplit?.gf ?? 0}:${ctx.home?.homeSplit?.ga ?? 0}</div>
-                  <div class="cmp-lbl">Gol (H vs A)</div>
-                  <div class="cmp-val">${ctx.away?.awaySplit?.gf ?? 0}:${ctx.away?.awaySplit?.ga ?? 0}</div>
-                </div>
-                <div class="cmp-row">
-                  <div class="cmp-val">${fmtOdds(ctx.home?.homeSplit?.ppg)}</div>
-                  <div class="cmp-lbl">PPG (H vs A)</div>
-                  <div class="cmp-val">${fmtOdds(ctx.away?.awaySplit?.ppg)}</div>
-                </div>
-                <div class="cmp-row">
-                  <div class="cmp-val">${fmtOdds(ctx.home?.overall?.ppg)}</div>
-                  <div class="cmp-lbl">PPG Overall (10)</div>
-                  <div class="cmp-val">${fmtOdds(ctx.away?.overall?.ppg)}</div>
-                </div>
-              </div>
+                ${(hDef?.tightDefenseWarning || aDef?.tightDefenseWarning || hDef?.splitTightDefense || aDef?.splitTightDefense) ? `
+                  <div class="def-strip">
+                    ${(hDef?.tightDefenseWarning || hDef?.splitTightDefense) ? `<span class="def-pill">🛡 ${escapeHtml(homeShort)}: Pertahanan ketat (&lt; 1.0 gol/laga)</span>` : ''}
+                    ${(aDef?.tightDefenseWarning || aDef?.splitTightDefense) ? `<span class="def-pill">🛡 ${escapeHtml(awayShort)}: Pertahanan ketat (&lt; 1.0 gol/laga)</span>` : ''}
+                  </div>
+                ` : ''}
+              ` : ''}
 
               ${renderRecentMatchesFold(homeShort, ctx.home?.recentMatches)}
               ${renderRecentMatchesFold(awayShort, ctx.away?.recentMatches)}
@@ -1955,6 +2359,7 @@
             <div class="section-card">
               <div class="sec-head">
                 <span class="sec-title">Head-to-Head (H2H)</span>
+                ${ctx.h2h?.available ? `<span class="badge-cache ${ctx.h2h.scope === 'LEAGUE_ONLY' ? 'live' : ''}">${ctx.h2h.scope === 'LEAGUE_ONLY' ? 'Khusus Liga' : escapeHtml(ctx.h2h.scope || 'ALL')}</span>` : ''}
               </div>
               ${ctx.h2h?.available && ctx.h2h.summary ? `
                 <div class="h2h-stats">
@@ -1963,6 +2368,7 @@
                   <div class="mini-stat"><b>${ctx.h2h.summary.bttsPct}%</b><span>BTTS</span></div>
                   <div class="mini-stat"><b>${ctx.h2h.summary.over25Pct}%</b><span>O2.5</span></div>
                 </div>
+                ${ctx.h2h.excludedNonLeagueCount > 0 ? `<div class="muted-xs" style="margin-bottom:6px;">${ctx.h2h.excludedNonLeagueCount} laga piala/non-liga otomatis dibuang dari hitungan H2H.</div>` : ''}
                 <details class="fold">
                   <summary>Riwayat skor H2H (${(ctx.h2h.matches || []).length} laga)</summary>
                   <div class="fold-list">
@@ -1975,130 +2381,143 @@
                     `).join('')}
                   </div>
                 </details>
-              ` : `<div style="font-size:12px; color:var(--muted);">Data H2H belum tersedia di tier gratis untuk laga ini.</div>`}
+              ` : `<div style="font-size:12px; color:var(--muted);">Data H2H belum tersedia untuk liga/sumber ini.</div>`}
             </div>
 
-            <!-- Fair Odds Matrix -->
-            <div class="section-card">
-              <div class="sec-head">
-                <span class="sec-title">Fair Odds (Poisson 0–6)</span>
-              </div>
-              <div class="odds-grid">
-                <div class="odds-cell">
-                  <div class="odds-lbl">Home (1)</div>
-                  <div class="odds-val">${fmtOdds(fo.oneXTwo?.home)}</div>
-                  <div class="odds-prob">${fmtProbPct(fo.oneXTwo?.home)}</div>
+            ${ctx.model ? `
+              <!-- Fair Odds Matrix -->
+              <div class="section-card">
+                <div class="sec-head">
+                  <span class="sec-title">Fair Odds (Poisson 0–6)</span>
                 </div>
-                <div class="odds-cell">
-                  <div class="odds-lbl">Draw (X)</div>
-                  <div class="odds-val">${fmtOdds(fo.oneXTwo?.draw)}</div>
-                  <div class="odds-prob">${fmtProbPct(fo.oneXTwo?.draw)}</div>
+                <div class="odds-grid">
+                  <div class="odds-cell">
+                    <div class="odds-lbl">Home (1)</div>
+                    <div class="odds-val">${fmtOdds(fo.oneXTwo?.home)}</div>
+                    <div class="odds-prob">${fmtProbCell(ip.oneXTwo?.home, fo.oneXTwo?.home)}</div>
+                  </div>
+                  <div class="odds-cell">
+                    <div class="odds-lbl">Draw (X)</div>
+                    <div class="odds-val">${fmtOdds(fo.oneXTwo?.draw)}</div>
+                    <div class="odds-prob">${fmtProbCell(ip.oneXTwo?.draw, fo.oneXTwo?.draw)}</div>
+                  </div>
+                  <div class="odds-cell">
+                    <div class="odds-lbl">Away (2)</div>
+                    <div class="odds-val">${fmtOdds(fo.oneXTwo?.away)}</div>
+                    <div class="odds-prob">${fmtProbCell(ip.oneXTwo?.away, fo.oneXTwo?.away)}</div>
+                  </div>
                 </div>
-                <div class="odds-cell">
-                  <div class="odds-lbl">Away (2)</div>
-                  <div class="odds-val">${fmtOdds(fo.oneXTwo?.away)}</div>
-                  <div class="odds-prob">${fmtProbPct(fo.oneXTwo?.away)}</div>
+                <div class="odds-grid">
+                  <div class="odds-cell">
+                    <div class="odds-lbl">O/U 1.5</div>
+                    <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.overUnder?.o15)} / ${fmtOdds(fo.overUnder?.u15)}</div>
+                    <div class="odds-prob">${fmtProbCell(ip.overUnder?.o15, fo.overUnder?.o15)} / ${fmtProbCell(ip.overUnder?.u15, fo.overUnder?.u15)}</div>
+                  </div>
+                  <div class="odds-cell">
+                    <div class="odds-lbl">O/U 2.5</div>
+                    <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.overUnder?.o25)} / ${fmtOdds(fo.overUnder?.u25)}</div>
+                    <div class="odds-prob">${fmtProbCell(ip.overUnder?.o25, fo.overUnder?.o25)} / ${fmtProbCell(ip.overUnder?.u25, fo.overUnder?.u25)}</div>
+                  </div>
+                  <div class="odds-cell">
+                    <div class="odds-lbl">O/U 3.5</div>
+                    <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.overUnder?.o35)} / ${fmtOdds(fo.overUnder?.u35)}</div>
+                    <div class="odds-prob">${fmtProbCell(ip.overUnder?.o35, fo.overUnder?.o35)} / ${fmtProbCell(ip.overUnder?.u35, fo.overUnder?.u35)}</div>
+                  </div>
                 </div>
-              </div>
-              <div class="odds-grid">
-                <div class="odds-cell">
-                  <div class="odds-lbl">O/U 1.5</div>
-                  <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.overUnder?.o15)} / ${fmtOdds(fo.overUnder?.u15)}</div>
+                <div class="odds-grid two">
+                  <div class="odds-cell">
+                    <div class="odds-lbl">BTTS Yes / No</div>
+                    <div class="odds-val" style="font-size:13px;">${fmtOdds(fo.btts?.yes)} / ${fmtOdds(fo.btts?.no)}</div>
+                    <div class="odds-prob">${fmtProbCell(ip.btts?.yes, fo.btts?.yes)} / ${fmtProbCell(ip.btts?.no, fo.btts?.no)}</div>
+                  </div>
+                  <div class="odds-cell">
+                    <div class="odds-lbl">AH H -0.5 / A +0.5</div>
+                    <div class="odds-val" style="font-size:13px;">${fmtOdds(fo.ah?.h_minus05)} / ${fmtOdds(fo.ah?.a_plus05)}</div>
+                  </div>
                 </div>
-                <div class="odds-cell">
-                  <div class="odds-lbl">O/U 2.5</div>
-                  <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.overUnder?.o25)} / ${fmtOdds(fo.overUnder?.u25)}</div>
+                <div class="odds-grid">
+                  <div class="odds-cell">
+                    <div class="odds-lbl">H -0.75*</div>
+                    <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.ah?.h_minus075)}</div>
+                  </div>
+                  <div class="odds-cell">
+                    <div class="odds-lbl">H -1.0</div>
+                    <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.ah?.h_minus10)}</div>
+                    ${pushPct != null ? `<div class="odds-prob">Push ${(pushPct * 100).toFixed(1)}%</div>` : ''}
+                  </div>
+                  <div class="odds-cell">
+                    <div class="odds-lbl">H -1.5</div>
+                    <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.ah?.h_minus15)}</div>
+                  </div>
                 </div>
-                <div class="odds-cell">
-                  <div class="odds-lbl">O/U 3.5</div>
-                  <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.overUnder?.o35)} / ${fmtOdds(fo.overUnder?.u35)}</div>
+                <div class="odds-grid two" style="margin-bottom:4px;">
+                  <div class="odds-cell">
+                    <div class="odds-lbl">A +0.75*</div>
+                    <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.ah?.a_plus075)}</div>
+                  </div>
+                  <div class="odds-cell">
+                    <div class="odds-lbl">A +1.0</div>
+                    <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.ah?.a_plus10)}</div>
+                    ${pushPct != null ? `<div class="odds-prob">Push ${(pushPct * 100).toFixed(1)}%</div>` : ''}
+                  </div>
                 </div>
-              </div>
-              <div class="odds-grid two">
-                <div class="odds-cell">
-                  <div class="odds-lbl">BTTS Yes / No</div>
-                  <div class="odds-val" style="font-size:13px;">${fmtOdds(fo.btts?.yes)} / ${fmtOdds(fo.btts?.no)}</div>
-                </div>
-                <div class="odds-cell">
-                  <div class="odds-lbl">AH H -0.5 / A +0.5</div>
-                  <div class="odds-val" style="font-size:13px;">${fmtOdds(fo.ah?.h_minus05)} / ${fmtOdds(fo.ah?.a_plus05)}</div>
-                </div>
-              </div>
-              <div class="odds-grid">
-                <div class="odds-cell">
-                  <div class="odds-lbl">H -0.75*</div>
-                  <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.ah?.h_minus075)}</div>
-                </div>
-                <div class="odds-cell">
-                  <div class="odds-lbl">H -1.0</div>
-                  <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.ah?.h_minus10)}</div>
-                </div>
-                <div class="odds-cell">
-                  <div class="odds-lbl">H -1.5</div>
-                  <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.ah?.h_minus15)}</div>
-                </div>
-              </div>
-              <div class="odds-grid two" style="margin-bottom:4px;">
-                <div class="odds-cell">
-                  <div class="odds-lbl">A +0.75*</div>
-                  <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.ah?.a_plus075)}</div>
-                </div>
-                <div class="odds-cell">
-                  <div class="odds-lbl">A +1.0</div>
-                  <div class="odds-val" style="font-size:12.5px;">${fmtOdds(fo.ah?.a_plus10)}</div>
-                </div>
-              </div>
-              <div class="muted-xs">*Garis .75 didekati dari rata-rata fair odds dua garis tetangga.</div>
+                <div class="muted-xs">*Garis .75 didekati dari rata-rata fair odds dua garis tetangga. AH -1.0/+1.0 adalah fair odds non-push.</div>
 
-              ${(fo.topScores && fo.topScores.length) ? `
-                <div class="sec-title" style="margin:10px 0 4px; font-size:10.5px;">Top 6 Prediksi Skor</div>
-                <div class="score-chips">
-                  ${fo.topScores.map(s => `<div class="score-chip">${escapeHtml(s.score)}<span>${(s.prob * 100).toFixed(1)}%</span></div>`).join('')}
-                </div>
-              ` : ''}
-            </div>
+                ${(fo.topScores && fo.topScores.length) ? `
+                  <div class="sec-title" style="margin:10px 0 4px; font-size:10.5px;">Top 6 Prediksi Skor</div>
+                  <div class="score-chips">
+                    ${fo.topScores.map(s => `<div class="score-chip">${escapeHtml(s.score)}<span>${(s.prob * 100).toFixed(1)}%</span></div>`).join('')}
+                  </div>
+                ` : ''}
+              </div>
 
-            <!-- EV Calculator -->
-            <div class="section-card">
-              <div class="sec-head">
-                <span class="sec-title">Kalkulator EV Instan</span>
-              </div>
-              <div class="two-col">
-                <div class="field-group" style="margin-bottom:0;">
-                  <label for="evMarket">Market</label>
-                  <select id="evMarket" class="field-select">
-                    ${evOptions.map(o => `<option value="${escapeHtml(o.key)}" ${o.key === evSt.marketKey ? 'selected' : ''}>${escapeHtml(o.label)} (${fmtOdds(o.fair)})</option>`).join('')}
-                  </select>
+              <!-- EV Calculator -->
+              <div class="section-card">
+                <div class="sec-head">
+                  <span class="sec-title">Kalkulator Value Edge &amp; EV</span>
                 </div>
-                <div class="field-group" style="margin-bottom:0;">
-                  <label for="evBookOdds">Odds Bandar</label>
-                  <input id="evBookOdds" class="field-input" inputmode="decimal" placeholder="mis: 1.95" value="${escapeHtml(evSt.bookOdds)}" />
+                <div class="two-col">
+                  <div class="field-group" style="margin-bottom:0;">
+                    <label for="evMarket">Market</label>
+                    <select id="evMarket" class="field-select">
+                      ${evOptions.map(o => `<option value="${escapeHtml(o.key)}" ${o.key === evSt.marketKey ? 'selected' : ''}>${escapeHtml(o.label)} (${fmtOdds(o.fair)})</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="field-group" style="margin-bottom:0;">
+                    <label for="evBookOdds">Odds Bandar</label>
+                    <input id="evBookOdds" class="field-input" inputmode="decimal" placeholder="mis: 1.95" value="${escapeHtml(currentBookVal)}" />
+                  </div>
                 </div>
+                <div id="evResultBox">${renderEvBoxHtml(ctx, match, homeShort, awayShort)}</div>
               </div>
-              <div id="evResultBox">${renderEvBoxHtml(ctx, match, homeShort, awayShort)}</div>
-            </div>
+            ` : ''}
           `;
         }
 
         // 3. AI Narrator Section
+        const aiBadgeLabel = aiRes?.model
+          ? aiRes.model.split('/').pop().slice(0, 22)
+          : 'Workers AI';
+        const savedOddCount = Object.keys(getBookmakerOddsMap(matchId)).length;
+
         const aiHtml = `
           <div class="section-card">
             <div class="sec-head">
-              <span class="sec-title">Narator AI (Workers AI Gratis)</span>
-              <span class="badge-cache live">Llama 3.1 8B</span>
+              <span class="sec-title">Narator AI (Gratis)</span>
+              <span class="badge-cache live">${escapeHtml(aiBadgeLabel)}</span>
             </div>
             <button class="btn btn-blue btn-block" id="btnRunAi" ${isAiLoading ? 'disabled' : ''}>
-              ${isAiLoading ? '⏳ Menganalisa via Workers AI...' : (ctx ? '✨ Buat Narasi Taktis dari Data v3' : '✨ Buat Narasi Singkat (Data Tabel)')}
+              ${isAiLoading ? '⏳ Menganalisa via Workers AI...' : (ctx ? `✨ Buat Narasi Taktis${savedOddCount ? ` (+${savedOddCount} Odd)` : ''}` : '✨ Buat Narasi Singkat (Data Tabel)')}
             </button>
             ${aiRes ? (
               aiRes.available
-                ? `<div class="ai-output"><div class="ai-meta">Workers AI • Estimasi Statistik</div>${formatAiText(aiRes.narrative)}</div>`
+                ? `<div class="ai-output"><div class="ai-meta">${escapeHtml(aiRes.model || 'Workers AI')} • Estimasi Statistik</div>${formatAiText(aiRes.narrative)}</div>`
                 : `<div class="skip-banner">${escapeHtml(aiRes.message || 'Workers AI belum aktif/limit. Pakai Salin Prompt di bawah.')}</div>`
             ) : ''}
           </div>
         `;
 
-        const promptText = buildPrompt(match, hRow, aRow, ctx);
+        const promptText = buildPrompt(match, effHomeRow, effAwayRow, ctx);
 
         elMatchModalBody.innerHTML = `
           <div class="hero-vs">
@@ -2141,7 +2560,7 @@
               <div class="field-group">
                 <input class="field-input" id="mExtra" placeholder="Catatan lain (mis: fokus corner)" value="${escapeHtml(manual.extra)}" />
               </div>
-              <button class="btn btn-primary btn-block" id="btnCopyPrompt">Salin Prompt PitchLens v3</button>
+              <button class="btn btn-primary btn-block" id="btnCopyPrompt">Salin Prompt PitchLens v3.1</button>
               <button class="btn btn-secondary btn-block" style="margin-top:8px;" id="btnTogglePreview">Lihat / Sembunyikan Preview</button>
               <textarea class="prompt-box hidden" id="promptPreview" readonly>${escapeHtml(promptText)}</textarea>
             </div>
@@ -2158,25 +2577,58 @@
         const evMarket = document.getElementById('evMarket');
         const evBookOdds = document.getElementById('evBookOdds');
         const evResultBox = document.getElementById('evResultBox');
+        const updatePromptPreview = () => {
+          const box = document.getElementById('promptPreview');
+          if (box) box.value = buildPrompt(match, effHomeRow, effAwayRow, ctx);
+        };
         const updateEv = () => {
           if (evResultBox && ctx) evResultBox.innerHTML = renderEvBoxHtml(ctx, match, homeShort, awayShort);
+          const aiBtn = document.getElementById('btnRunAi');
+          if (aiBtn && ctx && !state.aiLoading[matchId]) {
+            const cnt = Object.keys(getBookmakerOddsMap(matchId)).length;
+            aiBtn.textContent = `✨ Buat Narasi Taktis${cnt ? ` (+${cnt} Odd)` : ''}`;
+          }
+          updatePromptPreview();
         };
+
         if (evMarket) evMarket.addEventListener('change', e => {
           evSt.marketKey = e.target.value;
+          if (evBookOdds) evBookOdds.value = evSt.bookOddsByMarket?.[evSt.marketKey] ?? '';
           updateEv();
         });
         if (evBookOdds) evBookOdds.addEventListener('input', e => {
-          evSt.bookOdds = e.target.value;
+          const v = e.target.value;
+          if (!evSt.bookOddsByMarket) evSt.bookOddsByMarket = {};
+          if (String(v).trim() === '') delete evSt.bookOddsByMarket[evSt.marketKey];
+          else evSt.bookOddsByMarket[evSt.marketKey] = v;
+          updateEv();
+        });
+        if (evResultBox) evResultBox.addEventListener('click', e => {
+          const delBtn = e.target.closest('[data-del-market]');
+          if (!delBtn) return;
+          const dk = delBtn.dataset.delMarket;
+          if (evSt.bookOddsByMarket) delete evSt.bookOddsByMarket[dk];
+          if (evBookOdds && evSt.marketKey === dk) evBookOdds.value = '';
           updateEv();
         });
 
-        const btnRunAi = document.getElementById('btnRunAi');
-        if (btnRunAi) btnRunAi.addEventListener('click', () => runWorkersAi(match, hRow, aRow, ctx));
+        elMatchModalBody.querySelectorAll('[data-quick-key]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qk = btn.dataset.quickKey;
+            const qo = btn.dataset.quickOdd;
+            if (!evSt.bookOddsByMarket) evSt.bookOddsByMarket = {};
+            evSt.marketKey = qk;
+            evSt.bookOddsByMarket[qk] = String(qo);
+            if (evMarket) evMarket.value = qk;
+            if (evBookOdds) evBookOdds.value = String(qo);
+            updateEv();
+            showToast(`Odds ${qo} diisi ke kalkulator EV`);
+          });
+        });
 
-        const updatePromptPreview = () => {
-          const box = document.getElementById('promptPreview');
-          if (box) box.value = buildPrompt(match, hRow, aRow, ctx);
-        };
+        const btnRunAi = document.getElementById('btnRunAi');
+        if (btnRunAi) btnRunAi.addEventListener('click', () => runWorkersAi(match, effHomeRow, effAwayRow, ctx));
+
         [['mInj', 'injuries'], ['mOdds', 'odds'], ['mExtra', 'extra']].forEach(([id, key]) => {
           const el = document.getElementById(id);
           if (el) el.addEventListener('input', e => {
@@ -2190,7 +2642,7 @@
         });
 
         document.getElementById('btnCopyPrompt').addEventListener('click', async () => {
-          const text = buildPrompt(match, hRow, aRow, ctx);
+          const text = buildPrompt(match, effHomeRow, effAwayRow, ctx);
           try {
             await navigator.clipboard.writeText(text);
             showToast('Prompt tersalin!');
@@ -2289,12 +2741,15 @@
         elHealthBox.textContent = 'Mengecek /api/health...';
         try {
           const h = await fetchJson('/api/health');
+          const espnCnt = Array.isArray(h.espnEnabledLeagues) ? h.espnEnabledLeagues.length : 0;
           elHealthBox.innerHTML = `
-            <b>Status Backend:</b> ${escapeHtml(h.status)}<br/>
+            <b>Status Backend:</b> ${escapeHtml(h.status)} ${h.version ? `(${escapeHtml(h.version)})` : ''}<br/>
             <div class="health-pill-row">
               <span class="badge-cache ${h.workersAiBound ? 'live' : 'err'}">Workers AI: ${h.workersAiBound ? 'AKTIF' : 'OFF'}</span>
               <span class="badge-cache ${h.d1Bound ? 'live' : ''}">D1 DB: ${h.d1Bound ? 'AKTIF' : 'BELUM BIND'}</span>
+              <span class="badge-cache blue">ESPN Liga: ${espnCnt}</span>
             </div>
+            ${h.models?.narratorPrimary ? `<div class="muted-xs">Model narator: <code>${escapeHtml(h.models.narratorPrimary)}</code></div>` : ''}
           `;
         } catch (err) {
           elHealthBox.innerHTML = `<span style="color:#fca5a5;">Gagal konek: ${escapeHtml(err.message)}</span>`;
