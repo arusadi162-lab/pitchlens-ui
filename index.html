@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0f17" />
-  <title>PitchLens v3.1 — Auto Analytics</title>
+  <title>PitchLens v3.2 — Auto Analytics</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -84,15 +84,18 @@
       border: 1px solid var(--border);
       color: var(--text);
       height: 32px;
+      min-width: 32px;
       padding: 0 10px;
       border-radius: 9px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 4px;
     }
+    .icon-btn.sq { padding: 0; width: 32px; font-size: 13px; }
     .icon-btn:active { transform: scale(0.96); }
 
     /* League Pills */
@@ -587,6 +590,7 @@
     .form-team-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .form-rest { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
     .form-rest.warn { color: #fbbf24; font-weight: 700; }
+    .form-rest.high { color: #fca5a5; font-weight: 700; }
     .form-trend {
       font-size: 10.5px;
       color: #cbd5e1;
@@ -610,6 +614,43 @@
     .wdl.W { background: rgba(34, 197, 94, 0.22); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.45); }
     .wdl.D { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
     .wdl.L { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    /* Congestion & Rotation Badges */
+    .cong-strip { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .cong-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+    .cong-pill.warn {
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .cong-pill.high {
+      background: var(--red-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    .cong-banner {
+      margin-top: 8px;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fde68a;
+    }
+    .cong-banner.high {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.42);
+      color: #fecaca;
+    }
 
     /* Defense badge */
     .def-strip {
@@ -857,7 +898,7 @@
       font-size: 11px;
     }
     .rm-row:last-child { border-bottom: none; }
-    .rm-date { color: var(--dim); font-size: 10px; }
+    .rm-date { color: var(--dim); font-size: 10px; white-space: nowrap; }
     .rm-opp { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .rm-opp small { color: var(--dim); margin-left: 3px; }
     .rm-score { font-weight: 800; }
@@ -881,6 +922,34 @@
       text-transform: uppercase;
       letter-spacing: 0.4px;
     }
+
+    /* Tutorial Sheet */
+    .tut-step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(37, 48, 70, 0.65);
+    }
+    .tut-step:last-child { border-bottom: none; padding-bottom: 2px; }
+    .tut-num {
+      flex: 0 0 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .tut-text { font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+    .tut-text b { color: var(--text); }
+    .tut-legend { display: flex; flex-direction: column; gap: 7px; font-size: 11.5px; color: #cbd5e1; }
+    .tut-legend-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     /* Inputs */
     .field-group { margin-bottom: 10px; }
@@ -949,11 +1018,12 @@
         <div class="brand">
           <div class="brand-dot"></div>
           <h1>PitchLens</h1>
-          <span>V3.1</span>
+          <span>V3.2</span>
         </div>
         <div class="top-actions">
           <button class="icon-btn" id="btnRefresh" title="Muat ulang dari server">↻ Sync</button>
-          <button class="icon-btn" id="btnSettings" title="Pengaturan Backend">⚙</button>
+          <button class="icon-btn sq" id="btnTutorial" title="Panduan Pemakaian">?</button>
+          <button class="icon-btn sq" id="btnSettings" title="Pengaturan Backend">⚙</button>
         </div>
       </div>
 
@@ -999,14 +1069,82 @@
     </main>
   </div>
 
-  <!-- Match Detail / PitchLens v3.1 Sheet -->
+  <!-- Match Detail / PitchLens v3.2 Sheet -->
   <div class="backdrop" id="matchModal">
     <div class="sheet">
       <div class="sheet-head">
-        <h2>Analisa PitchLens v3.1</h2>
+        <h2>Analisa PitchLens v3.2</h2>
         <button class="icon-btn" id="btnCloseMatch">Tutup</button>
       </div>
       <div class="sheet-body" id="matchModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Tutorial Modal -->
+  <div class="backdrop" id="tutorialModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>Panduan Singkat PitchLens</h2>
+        <button class="icon-btn" id="btnCloseTutorial">Tutup</button>
+      </div>
+      <div class="sheet-body">
+        <div class="section-card">
+          <div class="sec-head">
+            <span class="sec-title">Alur Pakai (3 Langkah)</span>
+            <span class="badge-cache live">V3.2</span>
+          </div>
+          <div class="tut-step">
+            <div class="tut-num">1</div>
+            <div class="tut-text">Pilih <b>Liga</b> di bar atas, atur tanggal (Kemarin / Hari Ini / Besok), lalu ketuk laga di tab <b>Jadwal</b>.</div>
+          </div>
+          <div class="tut-step">
+            <div class="tut-num">2</div>
+            <div class="tut-text">Tekan <b>Tarik Analisa Mendalam</b> untuk menghitung <b>Fair Odds Poisson</b>, profil pertahanan, H2H, dan <b>peringatan jadwal padat / rotasi</b>.</div>
+          </div>
+          <div class="tut-step">
+            <div class="tut-num">3</div>
+            <div class="tut-text">Masukkan harga bandar ke <b>Kalkulator Value Edge</b> (atau tap tombol quick-fill dari Odds Indikatif) → lalu klik <b>Buat Narasi Taktis</b> atau <b>Salin Prompt</b>.</div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="sec-head">
+            <span class="sec-title">Arti Warna &amp; Badge</span>
+          </div>
+          <div class="tut-legend">
+            <div class="tut-legend-row">
+              <span class="badge-cache blue">• Titik Biru</span>
+              <span>Sumber <b>ESPN API</b> (ringan, tanpa split H/A).</span>
+            </div>
+            <div class="tut-legend-row">
+              <span class="badge-cache live">Liga Musim Ini ✓</span>
+              <span>Data split &amp; H2H bersih bebas laga piala.</span>
+            </div>
+            <div class="tut-legend-row">
+              <span class="wdl W latest">W</span>
+              <span>Kotak bergaris putih paling kiri = <b>hasil terbaru</b>.</span>
+            </div>
+            <div class="tut-legend-row">
+              <span class="cong-pill high">Habis non-liga</span>
+              <span>Baru main piala/Eropa tengah pekan — waspada rotasi &amp; cek lineup H-1 jam.</span>
+            </div>
+            <div class="tut-legend-row">
+              <span class="cong-pill warn">3 laga liga / 14 hr</span>
+              <span>Jadwal mulai padat (naik merah saat ≥ 4 laga / 14 hr).</span>
+            </div>
+            <div class="tut-legend-row">
+              <span class="def-pill">🛡 Pertahanan ketat</span>
+              <span>Kebobolan &lt; 1.0 gol/laga — hati-hati pasang Over tinggi.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-note" style="margin-top:0; margin-bottom:12px;">
+          <b>Catatan jujur:</b> Model Poisson di sini murni berbasis statistik gol. Untuk laga besar, selalu cek kabar <b>cedera &amp; lineup</b> ±1 jam sebelum kick-off (masukkan di bagian <b>Fallback: Catatan Manual</b> lalu salin prompt), dan tetap <b>SKIP</b> kalau EV negatif atau kena Red Flag berat.
+        </div>
+
+        <button class="btn btn-primary btn-block" id="btnGotTutorial">Oke, Paham!</button>
+      </div>
     </div>
   </div>
 
@@ -1030,7 +1168,7 @@
         <div id="healthStatusBox" class="info-note hidden"></div>
 
         <div class="info-note">
-          Endpoint aktif (v3.1):<br/>
+          Endpoint aktif (kompatibel backend v3.1):<br/>
           • <code>/api/health</code><br/>
           • <code>/api/fixtures?date=YYYY-MM-DD&amp;league=SLUG</code><br/>
           • <code>/api/standings?league=SLUG</code><br/>
@@ -1048,7 +1186,8 @@
     (function () {
       const DEFAULT_API = 'https://gg.arusadi162.workers.dev';
       const STORAGE_API_KEY = 'pitchlens_api_base';
-      const CACHE_VER = 'v31';
+      const STORAGE_TUT_KEY = 'pitchlens_tut_seen_v32';
+      const CACHE_VER = 'v31'; // Tetap selaras dengan schema backend v3.1 agar cache tidak terbuang
       const CTX_TTL_MS = 30 * 60 * 1000; // 30 menit
 
       const LEAGUES = [
@@ -1131,6 +1270,18 @@
           timeZone: 'Asia/Jakarta',
           day: '2-digit',
           month: 'short'
+        }).format(dt);
+      }
+
+      function formatShortDateYear(utcIso) {
+        if (!utcIso) return '-';
+        const dt = new Date(utcIso);
+        if (isNaN(dt.getTime())) return '-';
+        return new Intl.DateTimeFormat('id-ID', {
+          timeZone: 'Asia/Jakarta',
+          day: '2-digit',
+          month: 'short',
+          year: '2-digit'
         }).format(dt);
       }
 
@@ -1245,6 +1396,108 @@
         return Number.isFinite(n) ? n.toFixed(2) : '-';
       }
 
+      // Deteksi jadwal padat & indikasi rotasi (otomatis baca field backend `congestion` bila tersedia nanti)
+      function analyzeScheduleCongestion(sideCtx, kickoffUtc) {
+        if (!sideCtx) return null;
+        const restDays = (sideCtx.restDays !== null && sideCtx.restDays !== undefined && Number.isFinite(Number(sideCtx.restDays)))
+          ? Number(sideCtx.restDays) : null;
+        const leagueRestDays = (sideCtx.leagueRestDays !== null && sideCtx.leagueRestDays !== undefined && Number.isFinite(Number(sideCtx.leagueRestDays)))
+          ? Number(sideCtx.leagueRestDays) : null;
+
+        const kickoffMs = kickoffUtc ? new Date(kickoffUtc).getTime() : NaN;
+        const recent = Array.isArray(sideCtx.recentMatches) ? sideCtx.recentMatches : [];
+
+        let leagueMatches14d = 0;
+        let leagueMatches21d = 0;
+        let hasValidRecentDates = false;
+
+        if (Number.isFinite(kickoffMs) && recent.length > 0) {
+          recent.forEach(m => {
+            if (!m || !m.date) return;
+            const ms = new Date(m.date).getTime();
+            if (!Number.isFinite(ms)) return;
+            const diffDays = (kickoffMs - ms) / 86400000;
+            if (diffDays <= 0.1) return;
+            hasValidRecentDates = true;
+            if (diffDays <= 14.5) leagueMatches14d += 1;
+            if (diffDays <= 21.5) leagueMatches21d += 1;
+          });
+        }
+
+        const be = sideCtx.congestion || null;
+        const midweekNonLeague = be?.midweekNonLeague ?? (
+          restDays !== null &&
+          leagueRestDays !== null &&
+          (leagueRestDays - restDays) >= 2 &&
+          restDays <= 4
+        );
+
+        const upcomingGapDays = (be?.nextMatchInDays !== null && be?.nextMatchInDays !== undefined && Number.isFinite(Number(be.nextMatchInDays)))
+          ? Number(be.nextMatchInDays) : null;
+        const upcomingCompetition = be?.nextMatchCompetition || null;
+
+        const badges = [];
+        let level = 'ok'; // 'ok' | 'warn' | 'high'
+
+        if (restDays !== null && restDays < 3) {
+          level = 'high';
+          badges.push({ cls: 'high', text: `Istirahat < 3 hr (${restDays} hr)` });
+        } else if (restDays !== null && restDays < 4) {
+          if (level === 'ok') level = 'warn';
+          badges.push({ cls: 'warn', text: `Jeda mepet (${restDays} hr)` });
+        }
+
+        if (midweekNonLeague) {
+          if (restDays !== null && restDays < 4) level = 'high';
+          else if (level === 'ok') level = 'warn';
+          const gapLabel = (restDays !== null && leagueRestDays !== null)
+            ? ` (${restDays} vs ${leagueRestDays} hr liga)`
+            : '';
+          badges.push({ cls: 'high', text: `Habis non-liga${gapLabel}` });
+        }
+
+        if (be?.matches14d != null && Number(be.matches14d) >= 4) {
+          level = 'high';
+          badges.push({ cls: 'high', text: `PADAT: ${be.matches14d} laga / 14 hr` });
+        } else if (hasValidRecentDates && leagueMatches14d >= 4) {
+          level = 'high';
+          badges.push({ cls: 'high', text: `PADAT: ${leagueMatches14d} laga liga / 14 hr` });
+        } else if (hasValidRecentDates && leagueMatches14d === 3) {
+          if (level === 'ok') level = 'warn';
+          badges.push({ cls: 'warn', text: `3 laga liga / 14 hr` });
+        }
+
+        if (upcomingGapDays !== null && upcomingGapDays <= 4) {
+          if (level === 'ok') level = 'warn';
+          const nextLbl = upcomingCompetition ? ` (${upcomingCompetition})` : '';
+          badges.push({ cls: 'warn', text: `Laga berikut ${upcomingGapDays} hr lagi${nextLbl}` });
+        }
+
+        const noteParts = [];
+        if (be?.matches14d != null) noteParts.push(`${be.matches14d} laga/14hr`);
+        else if (hasValidRecentDates) noteParts.push(`${leagueMatches14d} laga liga/14hr • ${leagueMatches21d} liga/21hr`);
+        if (midweekNonLeague) noteParts.push('habis main piala/non-liga tengah pekan');
+        if (restDays !== null && restDays < 3) noteParts.push('rawan kelelahan & rotasi');
+        else if (midweekNonLeague) noteParts.push('cek starter/lineup H-1 jam');
+        if (upcomingGapDays !== null && upcomingGapDays <= 4) {
+          noteParts.push(`laga berikut ${upcomingGapDays} hr lagi${upcomingCompetition ? ` (${upcomingCompetition})` : ''}`);
+        }
+
+        return {
+          level,
+          restDays,
+          leagueRestDays,
+          matches14dTotal: be?.matches14d ?? null,
+          leagueMatches14d: hasValidRecentDates ? leagueMatches14d : null,
+          leagueMatches21d: hasValidRecentDates ? leagueMatches21d : null,
+          midweekNonLeague,
+          upcomingGapDays,
+          upcomingCompetition,
+          badges,
+          summary: noteParts.length ? noteParts.join(' | ') : null
+        };
+      }
+
       const todayWIB = getJakartaToday();
       const state = {
         apiBase: getSavedApi(),
@@ -1304,6 +1557,7 @@
       const elViewStandings = document.getElementById('viewStandings');
       const elMatchModal = document.getElementById('matchModal');
       const elMatchModalBody = document.getElementById('matchModalBody');
+      const elTutorialModal = document.getElementById('tutorialModal');
       const elSettingsModal = document.getElementById('settingsModal');
       const elApiInput = document.getElementById('apiBaseInput');
       const elHealthBox = document.getElementById('healthStatusBox');
@@ -1315,6 +1569,11 @@
         elToast.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => elToast.classList.remove('show'), 2400);
+      }
+
+      function closeTutorial() {
+        elTutorialModal.classList.remove('open');
+        try { localStorage.setItem(STORAGE_TUT_KEY, '1'); } catch {}
       }
 
       async function fetchJson(path, options = {}) {
@@ -1691,7 +1950,7 @@
             </div>
           </div>
           <div class="info-note">
-            Untuk melihat <b>Form &amp; Tren Terbaru</b>, <b>Split Kandang/Tandang khusus liga</b>, <b>Pertahanan Liga vs H2H</b>, dan <b>Value Edge (%)</b>, buka tab <b>Jadwal</b> → ketuk laga → tekan <b>Tarik Analisa Mendalam</b>.
+            Untuk melihat <b>Form &amp; Tren Terbaru</b>, <b>Jadwal Padat / Rawan Rotasi</b>, <b>Split Kandang/Tandang khusus liga</b>, dan <b>Value Edge (%)</b>, buka tab <b>Jadwal</b> → ketuk laga → tekan <b>Tarik Analisa Mendalam</b>.
           </div>
         `;
       }
@@ -1817,7 +2076,6 @@
           `;
         }
 
-        // Saved Multi-Market Value Edge comparison list
         const savedMap = getBookmakerOddsMap(match.id);
         const savedRows = options
           .filter(o => savedMap[o.key] != null)
@@ -1856,6 +2114,17 @@
         return mainHtml + listHtml;
       }
 
+      function renderCongestionPills(cong) {
+        if (!cong) return '';
+        if (cong.badges && cong.badges.length > 0) {
+          return `<div class="cong-strip">${cong.badges.map(b => `<span class="cong-pill ${escapeHtml(b.cls)}">${escapeHtml(b.text)}</span>`).join('')}</div>`;
+        }
+        if (cong.leagueMatches14d !== null && cong.leagueMatches14d >= 1) {
+          return `<div class="cong-strip"><span class="cong-pill">${cong.leagueMatches14d} laga liga / 14 hr</span></div>`;
+        }
+        return '';
+      }
+
       function buildCompactAiPayload(match, ctx, hRow, aRow) {
         const manual = getManual(match.id);
         const hs = calcStats(hRow);
@@ -1878,6 +2147,7 @@
             out.recentTrendSummary = sideCtx.recentTrendSummary || null;
             out.restDays = sideCtx.restDays ?? null;
             out.leagueRestDays = sideCtx.leagueRestDays ?? null;
+            out.fatigueSignals = analyzeScheduleCongestion(sideCtx, match.utcDate);
             out.recentMatches = Array.isArray(sideCtx.recentMatches) ? sideCtx.recentMatches.slice(0, 5) : [];
           }
           return out;
@@ -1919,7 +2189,7 @@
         const bookOddsMap = getBookmakerOddsMap(match.id);
         const lines = [];
 
-        lines.push(`Analisa pertandingan sepak bola berbasis data (PitchLens v3.1):`);
+        lines.push(`Analisa pertandingan sepak bola berbasis data (PitchLens v3.2):`);
         lines.push(`- Kompetisi: ${lgLabel}${match.matchday ? ` (MD ${match.matchday})` : ''}`);
         lines.push(`- Pertandingan: ${home} (H) vs ${away} (A)`);
         lines.push(`- Jadwal: ${formatIndoDate(state.date)} — ${formatWIB(match.utcDate)}`);
@@ -1938,6 +2208,10 @@
           const scA = ctx.splitScope?.away || ctx.splitScope || '-';
           lines.push(`• Scope split: Home=${scH} | Away=${scA}`);
           lines.push(`• Form 5 (${ctx.home?.formOrder || 'RAW'}): ${home} [${(ctx.home?.form5 || []).join('-')}] (rest ${ctx.home?.restDays ?? '-'}h) | ${away} [${(ctx.away?.form5 || []).join('-')}] (rest ${ctx.away?.restDays ?? '-'}h)`);
+          const hCong = analyzeScheduleCongestion(ctx.home, match.utcDate);
+          const aCong = analyzeScheduleCongestion(ctx.away, match.utcDate);
+          if (hCong?.summary) lines.push(`• Beban jadwal ${home}: ${hCong.summary}`);
+          if (aCong?.summary) lines.push(`• Beban jadwal ${away}: ${aCong.summary}`);
           if (ctx.home?.recentTrendSummary) lines.push(`• Tren terbaru ${home}: ${ctx.home.recentTrendSummary}`);
           if (ctx.away?.recentTrendSummary) lines.push(`• Tren terbaru ${away}: ${ctx.away.recentTrendSummary}`);
           if (ctx.home?.homeSplit?.available !== false) {
@@ -1996,7 +2270,7 @@
         lines.push('Tolong analisa jujur & terstruktur (jangan mengarang angka di luar data):');
         lines.push('1. Gambaran taktis & tren terbaru (patuhi urutan form terbaru→lama)');
         lines.push('2. Benturan pertahanan liga vs H2H');
-        lines.push('3. Risiko utama, cedera/rotasi, red flag & potensi Push');
+        lines.push('3. Risiko utama, jadwal padat/rotasi, cedera, red flag & potensi Push');
         lines.push('4. Evaluasi Value Edge (jangan rekomendasikan pasar EV negatif)');
         lines.push('5. 1–2 opsi paling masuk akal beserta skenario kejutan.');
         return lines.join('\n');
@@ -2154,12 +2428,12 @@
           cmpHtml = `<div class="info-note" style="margin-bottom:12px;">Menarik klasemen singkat...</div>`;
         }
 
-        // 2. Match Context v3.1 Section
+        // 2. Match Context Section
         let ctxSectionHtml = '';
         if (isCtxLoading) {
           ctxSectionHtml = `
             <div class="section-card" style="text-align:center; padding:22px 14px;">
-              <div class="sec-title" style="margin-bottom:6px;">Menarik data mendalam v3.1...</div>
+              <div class="sec-title" style="margin-bottom:6px;">Menarik data mendalam...</div>
               <div style="font-size:12px; color:var(--muted);">${lgInfo.provider === 'espn' ? 'Menarik klasemen, odds indikatif &amp; Poisson dari ESPN.' : 'Memfilter laga khusus liga (bebas piala), PPG resmi, H2H, &amp; matriks Poisson.'}</div>
             </div>
           `;
@@ -2167,17 +2441,17 @@
           ctxSectionHtml = `
             <div class="section-card">
               <div class="sec-head">
-                <span class="sec-title">Analisa Mendalam (v3.1)</span>
+                <span class="sec-title">Analisa Mendalam</span>
                 <span class="badge-cache ${lgInfo.provider === 'espn' ? 'blue' : ''}">${lgInfo.provider === 'espn' ? 'ESPN • Ringan' : 'Cache 30 mnt'}</span>
               </div>
               ${ctxErr ? `<div class="skip-banner" style="margin:0 0 10px;">${escapeHtml(ctxErr)}</div>` : ''}
               <p style="font-size:12px; color:var(--muted); margin:0 0 10px;">
                 ${lgInfo.provider === 'espn'
                   ? 'Tarik klasemen resmi, <b>Fair Odds Poisson</b>, odds indikatif ESPN (jika tersedia), dan <b>Kalkulator Value Edge</b>.'
-                  : 'Tarik <b>Split Liga Murni (bebas piala)</b>, PPG resmi, form kronologis, H2H liga, <b>Fair Odds Poisson</b>, &amp; <b>Value Edge</b>.'}
+                  : 'Tarik <b>Split Liga Murni (bebas piala)</b>, PPG resmi, <b>peringatan jadwal padat / rotasi</b>, H2H liga, <b>Fair Odds Poisson</b>, &amp; <b>Value Edge</b>.'}
               </p>
               <button class="btn btn-primary btn-block" id="btnFetchCtx" ${!hasIds ? 'disabled' : ''}>
-                ${hasIds ? '⚡ Tarik Analisa Mendalam (v3.1)' : 'ID Tim Tidak Tersedia'}
+                ${hasIds ? '⚡ Tarik Analisa Mendalam' : 'ID Tim Tidak Tersedia'}
               </button>
             </div>
           `;
@@ -2189,6 +2463,14 @@
           const aForm = ctx.away?.form5 || [];
           const isHomeNewestFirst = ctx.home?.formOrder === 'NEWEST_FIRST';
           const isAwayNewestFirst = ctx.away?.formOrder === 'NEWEST_FIRST';
+          const hCong = analyzeScheduleCongestion(ctx.home, match.utcDate);
+          const aCong = analyzeScheduleCongestion(ctx.away, match.utcDate);
+          const showCongBanner = (hCong && hCong.level !== 'ok') || (aCong && aCong.level !== 'ok');
+          const congBannerHigh = (hCong?.level === 'high') || (aCong?.level === 'high');
+          const congWarnTeams = [];
+          if (hCong && hCong.level !== 'ok') congWarnTeams.push(`${homeShort} (${hCong.badges.map(b => b.text).join(', ')})`);
+          if (aCong && aCong.level !== 'ok') congWarnTeams.push(`${awayShort} (${aCong.badges.map(b => b.text).join(', ')})`);
+
           const evOptions = getEvMarketOptions(ctx, homeShort, awayShort);
           const currentBookVal = evSt.bookOddsByMarket?.[evSt.marketKey] ?? '';
           const hScope = typeof ctx.splitScope === 'object' ? ctx.splitScope?.home : ctx.splitScope;
@@ -2246,10 +2528,10 @@
 
             ${renderIndicativeOddsCard(ctx, homeShort, awayShort)}
 
-            <!-- Form, Defense & Split -->
+            <!-- Form, Congestion, Defense & Split -->
             <div class="section-card">
               <div class="sec-head">
-                <span class="sec-title">Form, Istirahat &amp; Split Liga</span>
+                <span class="sec-title">Form, Rotasi &amp; Split Liga</span>
                 <span class="badge-cache">${isHomeNewestFirst ? 'Kiri = Terbaru' : 'Raw ESPN'}</span>
               </div>
               <div class="form-wrap">
@@ -2257,7 +2539,7 @@
                   <div class="form-line">
                     <div class="form-team-meta">
                       <div class="form-team-name">${escapeHtml(homeShort)} (H)</div>
-                      <div class="form-rest ${ctx.home?.restDays != null && ctx.home.restDays < 3 ? 'warn' : ''}">
+                      <div class="form-rest ${hCong?.level === 'high' ? 'high' : (hCong?.level === 'warn' ? 'warn' : '')}">
                         Istirahat: ${ctx.home?.restDays ?? '-'} hr${(ctx.home?.leagueRestDays != null && ctx.home.leagueRestDays !== ctx.home.restDays) ? ` (Liga: ${ctx.home.leagueRestDays} hr)` : ''}
                       </div>
                     </div>
@@ -2265,13 +2547,14 @@
                       ${hForm.length ? hForm.map((r, i) => `<span class="wdl ${escapeHtml(r)} ${isHomeNewestFirst && i === 0 ? 'latest' : ''}">${escapeHtml(r)}</span>`).join('') : '<span class="muted-xs">-</span>'}
                     </div>
                   </div>
+                  ${renderCongestionPills(hCong)}
                   ${ctx.home?.recentTrendSummary ? `<div class="form-trend">${escapeHtml(ctx.home.recentTrendSummary)}</div>` : ''}
                 </div>
                 <div class="form-box">
                   <div class="form-line">
                     <div class="form-team-meta">
                       <div class="form-team-name">${escapeHtml(awayShort)} (A)</div>
-                      <div class="form-rest ${ctx.away?.restDays != null && ctx.away.restDays < 3 ? 'warn' : ''}">
+                      <div class="form-rest ${aCong?.level === 'high' ? 'high' : (aCong?.level === 'warn' ? 'warn' : '')}">
                         Istirahat: ${ctx.away?.restDays ?? '-'} hr${(ctx.away?.leagueRestDays != null && ctx.away.leagueRestDays !== ctx.away.restDays) ? ` (Liga: ${ctx.away.leagueRestDays} hr)` : ''}
                       </div>
                     </div>
@@ -2279,9 +2562,17 @@
                       ${aForm.length ? aForm.map((r, i) => `<span class="wdl ${escapeHtml(r)} ${isAwayNewestFirst && i === 0 ? 'latest' : ''}">${escapeHtml(r)}</span>`).join('') : '<span class="muted-xs">-</span>'}
                     </div>
                   </div>
+                  ${renderCongestionPills(aCong)}
                   ${ctx.away?.recentTrendSummary ? `<div class="form-trend">${escapeHtml(ctx.away.recentTrendSummary)}</div>` : ''}
                 </div>
               </div>
+
+              ${showCongBanner ? `
+                <div class="cong-banner ${congBannerHigh ? 'high' : ''}">
+                  <b>${congBannerHigh ? '⚠ Peringatan Kelelahan / Rawan Rotasi:' : 'ℹ Pantau Beban Jadwal:'}</b>
+                  ${escapeHtml(congWarnTeams.join(' • '))}. Disarankan cek lineup resmi ±1 jam sebelum kick-off.
+                </div>
+              ` : ''}
 
               ${hasSplitData ? `
                 <div class="cmp-grid" style="margin:10px 0 0;">
@@ -2373,8 +2664,8 @@
                   <summary>Riwayat skor H2H (${(ctx.h2h.matches || []).length} laga)</summary>
                   <div class="fold-list">
                     ${(ctx.h2h.matches || []).map(m => `
-                      <div class="rm-row" style="grid-template-columns:54px 1fr auto;">
-                        <span class="rm-date">${escapeHtml(formatShortDate(m.date))}</span>
+                      <div class="rm-row" style="grid-template-columns:68px 1fr auto;">
+                        <span class="rm-date">${escapeHtml(formatShortDateYear(m.date))}</span>
                         <span class="rm-opp">${escapeHtml(shortTeam(m.homeTeam))} vs ${escapeHtml(shortTeam(m.awayTeam))}</span>
                         <span class="rm-score">${m.scoreHome}-${m.scoreAway}</span>
                       </div>
@@ -2560,7 +2851,7 @@
               <div class="field-group">
                 <input class="field-input" id="mExtra" placeholder="Catatan lain (mis: fokus corner)" value="${escapeHtml(manual.extra)}" />
               </div>
-              <button class="btn btn-primary btn-block" id="btnCopyPrompt">Salin Prompt PitchLens v3.1</button>
+              <button class="btn btn-primary btn-block" id="btnCopyPrompt">Salin Prompt PitchLens v3.2</button>
               <button class="btn btn-secondary btn-block" style="margin-top:8px;" id="btnTogglePreview">Lihat / Sembunyikan Preview</button>
               <textarea class="prompt-box hidden" id="promptPreview" readonly>${escapeHtml(promptText)}</textarea>
             </div>
@@ -2706,6 +2997,13 @@
         if (e.target === elMatchModal) elMatchModal.classList.remove('open');
       });
 
+      document.getElementById('btnTutorial').addEventListener('click', () => elTutorialModal.classList.add('open'));
+      document.getElementById('btnCloseTutorial').addEventListener('click', closeTutorial);
+      document.getElementById('btnGotTutorial').addEventListener('click', closeTutorial);
+      elTutorialModal.addEventListener('click', e => {
+        if (e.target === elTutorialModal) closeTutorial();
+      });
+
       document.getElementById('btnSettings').addEventListener('click', () => {
         elApiInput.value = state.apiBase;
         elHealthBox.classList.add('hidden');
@@ -2760,6 +3058,11 @@
       renderLeaguePills();
       syncDateUI();
       loadFixtures(false);
+      try {
+        if (!localStorage.getItem(STORAGE_TUT_KEY)) {
+          elTutorialModal.classList.add('open');
+        }
+      } catch {}
     })();
   </script>
 </body>
